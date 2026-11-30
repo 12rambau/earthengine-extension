@@ -1,11 +1,16 @@
 <!-- AssetQualityTags: quality indicators for the displayed asset -->
 <script>
-  let { description = '' } = $props();
+  let { description = '', publicShared = false } = $props();
 </script>
 
-{#if !description.trim()}
+{#if !description.trim() || publicShared}
   <ul class="quality-tags" aria-label="Asset quality tags">
-    <li title="This asset has no description.">No description</li>
+    {#if !description.trim()}
+      <li title="This asset has no description.">No description</li>
+    {/if}
+    {#if publicShared}
+      <li title="Anyone can read this asset.">Public</li>
+    {/if}
   </ul>
 {/if}
 
