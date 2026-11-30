@@ -293,7 +293,9 @@ function matchesFilter(value: TableValue, filter: TableFilterValue): boolean {
       .includes(filter.query.toLocaleLowerCase());
   }
   if (filter.kind === 'enum') {
-    return filter.values.includes(String(value ?? ''));
+    return Array.isArray(value)
+      ? filter.values.some((selected) => value.includes(selected))
+      : filter.values.includes(String(value ?? ''));
   }
   if (filter.kind === 'duration') {
     const compared = typeof value === 'number' ? value : Number(value);
