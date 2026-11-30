@@ -51,6 +51,27 @@ This choice is not a judgement against the JavaScript API. Its bindings deserve 
 own direction, rather than being treated only as a mirror of the Python API. However,
 the extension will focus its Earth Engine scripting examples and workflows on Python.
 
+## No Code Editor scripts
+
+The original Earth Engine Code Editor scripts are written in JavaScript, while this
+extension targets Python. Their storage is also not a conventional Git repository:
+Google documents it as a special script-recovery workflow in its
+[script recovery guide](https://developers.google.com/earth-engine/guides/script_recovery#option_a_restore_a_deleted_script).
+Script files may have no extension, and it is unclear how Python files pushed into that
+repository would be handled. For these reasons, the extension will not connect to that
+script store or write files back to it.
+
+To reuse a script, copy and paste it into a Python file and ask your preferred LLM to
+convert it to Python.
+
+:::warning
+
+Code that builds applications or relies on Earth Engine Code Editor imports may need
+substantial changes when converted; those workflows do not necessarily translate
+directly to Python.
+
+:::
+
 ## One shared map for scripts
 
 The extension provides one shared Interactive Map, rather than creating a separate map
