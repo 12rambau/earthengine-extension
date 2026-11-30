@@ -40,7 +40,16 @@
   let geometriesPanelVisible = $state(false);
   let drawMode = $state(null);
   let inspectorActive = $state(false);
-  let activeScaleIndex = $state(-1);
+  let selectedScaleLayers = $state([]);
+  let scalesVisible = $state(true);
+  let scaleLayersByMap = $derived.by(() =>
+    Object.fromEntries(
+      mapLayout.mapIds.map((id, index) => [
+        id,
+        selectedScaleLayers.findLast((layerIndex) => mapLayout.panes[index]?.includes(layerIndex)),
+      ]),
+    ),
+  );
   let coords = $state('0.0000, 0.0000');
   let zoomLevel = $state(2);
   let attributionFooter = $state(null);
@@ -367,6 +376,22 @@
     vscode.postMessage({ type: 'layerOpacity', data: { layerIndex, opacity } });
   }
 
+  function toggleScale(layerIndex) {
+    const paneIndex = mapLayout.panes.findIndex((pane) => pane.includes(layerIndex));
+    if (paneIndex < 0) {
+      return;
+    }
+    const selected = scaleLayersByMap[mapLayout.mapIds[paneIndex]] === layerIndex;
+    selectedScaleLayers = selectedScaleLayers.filter(
+      (index) => !mapLayout.panes[paneIndex].includes(index),
+    );
+    if (!selected) {
+      selectedScaleLayers = [...selectedScaleLayers, layerIndex];
+      setLayerVisibility(layerIndex, true);
+      scalesVisible = true;
+    }
+  }
+
   function removeLayer(layerIndex) {
     const index = overlays.findIndex((entry) => entry.layerIndex === layerIndex);
     if (index < 0) {
@@ -376,11 +401,7 @@
       paneMaps[id]?.removeLayer(layer);
     }
     overlays = overlays.filter((entry) => entry.layerIndex !== layerIndex);
-    if (activeScaleIndex === index) {
-      activeScaleIndex = -1;
-    } else if (activeScaleIndex > index) {
-      activeScaleIndex--;
-    }
+    selectedScaleLayers = selectedScaleLayers.filter((id) => id !== layerIndex);
     mapLayout = normalizeMapLayout(
       mapLayout,
       overlays.map((entry) => entry.layerIndex),
@@ -629,8 +650,7 @@
         return;
       }
       const paneIndex = mapLayout.panes.findIndex((pane) => pane.includes(d.layerIndex));
-      const targetMap =
-        d.layerIndex === undefined ? map : paneMaps[mapLayout.mapIds[paneIndex]];
+      const targetMap = d.layerIndex === undefined ? map : paneMaps[mapLayout.mapIds[paneIndex]];
       if (d.bounds && targetMap) {
         const bounds = L.latLngBounds(
           L.latLng(d.bounds[0], d.bounds[1]),
@@ -669,12 +689,8 @@
         }
         syncOverlay(entry);
         overlays = [...overlays];
-        if (activeScaleIndex === idx) {
-          if (entry.visParams && (entry.visParams.palette || entry.visParams.bands)) {
-            activeScaleIndex = idx;
-          } else {
-            activeScaleIndex = -1;
-          }
+        if (!entry.visParams || !(entry.visParams.palette || entry.visParams.bands)) {
+          selectedScaleLayers = selectedScaleLayers.filter((id) => id !== d.layerIndex);
         }
       }
     } else if (msg.type === 'removeTileLayer') {
@@ -690,11 +706,7 @@
           overlays.map((item) => item.layerIndex),
         );
         saveLayout();
-        if (activeScaleIndex === idx) {
-          activeScaleIndex = -1;
-        } else if (activeScaleIndex > idx) {
-          activeScaleIndex--;
-        }
+        selectedScaleLayers = selectedScaleLayers.filter((id) => id !== msg.data.layerIndex);
       }
     } else if (msg.type === 'clearLayers') {
       for (const entry of overlays) {
@@ -705,7 +717,7 @@
       overlays = [];
       mapLayout = normalizeMapLayout(mapLayout);
       saveLayout();
-      activeScaleIndex = -1;
+      selectedScaleLayers = [];
     }
   });
 
@@ -767,9 +779,10 @@
     onratio={changeRatio}
     onratioend={saveLayout}
   >
-    {#snippet pane(id)}
+    {#snippet pane(id, region)}
       <MapPane
         {id}
+        {region}
         center={map ? [map.getCenter().lat, map.getCenter().lng] : lastView.center}
         zoom={map?.getZoom() ?? lastView.zoom}
         oncreate={initMap}
@@ -778,7 +791,14 @@
         onhover={hoverMap}
         onleave={leaveMap}
         showMapNumber={mapNumbersVisible}
-      />
+      >
+        <MapScale
+          map={paneMaps[id]}
+          paneId={id}
+          entry={overlays.find((entry) => entry.layerIndex === scaleLayersByMap[id])}
+          active={scalesVisible && hoveredPaneId === id}
+        />
+      </MapPane>
     {/snippet}
   </MapSplitView>
 </div>
@@ -807,8 +827,6 @@
   </div>
 {/if}
 
-<MapScale maps={paneMaps} {overlays} {activeScaleIndex} />
-
 <!-- CONTROLS -->
 <div class="map-controls">
   <MapMenu
@@ -827,7 +845,8 @@
         panes={mapLayout.panes}
         mapIds={mapLayout.mapIds}
         bind:visible={layersPanelVisible}
-        bind:activeScaleIndex
+        {scaleLayersByMap}
+        onscale={toggleScale}
         onzoom={zoomToLayer}
         onvisibility={setLayerVisibility}
         onopacity={setLayerOpacity}
@@ -876,10 +895,22 @@
         mapIds={mapLayout.mapIds}
         bind:active={inspectorActive}
         onactive={(paneId) => (activePaneId = paneId)}
-        cursor={drawMode || activeScaleIndex >= 0 ? 'crosshair' : ''}
+        cursor={drawMode || (scalesVisible && scaleLayersByMap[activePaneId] !== undefined)
+          ? 'crosshair'
+          : ''}
       />
     {/snippet}
   </MapMenu>
+  <MapButton
+    active={scalesVisible && selectedScaleLayers.length > 0}
+    title={scalesVisible ? 'Hide colorbars and mouse values' : 'Show colorbars and mouse values'}
+    aria-label="Toggle colorbars and mouse values"
+    aria-pressed={scalesVisible}
+    disabled={selectedScaleLayers.length === 0}
+    onclick={() => (scalesVisible = !scalesVisible)}
+  >
+    <i class="codicon codicon-symbol-ruler" aria-hidden="true"></i>
+  </MapButton>
   <MapButton
     active={mapNumbersVisible}
     title="Reveal map numbers"

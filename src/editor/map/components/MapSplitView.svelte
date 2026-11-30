@@ -265,7 +265,7 @@
       class="stack-pane"
       style:clip-path={`inset(${region.top * 100}% ${Math.max(0, 1 - region.left - region.width) * 100}% ${Math.max(0, 1 - region.top - region.height) * 100}% ${region.left * 100}%)`}
     >
-      {@render pane(region.id)}
+      {@render pane(region.id, region)}
     </div>
   {/each}
   <div class="split-tree" class:stack={mode === 'stack'}>

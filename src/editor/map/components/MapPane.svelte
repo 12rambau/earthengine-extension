@@ -7,6 +7,8 @@
     center = [0, 0],
     zoom = 2,
     showMapNumber = false,
+    region = { top: 0, left: 0, width: 1, height: 1 },
+    children,
     oncreate,
     onremove,
     onactive,
@@ -38,6 +40,15 @@
   role="presentation"
 >
   <div class="leaflet-surface" use:mount></div>
+  <div
+    class="map-overlays"
+    style:top={`${region.top * 100}%`}
+    style:left={`${region.left * 100}%`}
+    style:width={`${region.width * 100}%`}
+    style:height={`${region.height * 100}%`}
+  >
+    {@render children?.()}
+  </div>
   {#if showMapNumber}
     <div class="map-number" aria-hidden="true">Map {id}</div>
   {/if}
@@ -53,6 +64,11 @@
   }
   .map-pane {
     position: relative;
+  }
+  .map-overlays {
+    position: absolute;
+    z-index: 1000;
+    pointer-events: none;
   }
   .map-number {
     position: absolute;
