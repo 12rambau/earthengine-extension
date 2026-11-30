@@ -9,7 +9,7 @@
   import CollectionDialog from './CollectionDialog.svelte';
   import AssetQualityTags from '../preview/components/AssetQualityTags.svelte';
 
-  const TAG_OPTIONS = ['Empty', 'No description', 'No tag', 'Public'];
+  const TAG_OPTIONS = ['Empty', 'GCP-backed', 'No description', 'No tag', 'Public'];
   const saved = getInitData();
 
   const ALL_COLS = [
@@ -54,6 +54,7 @@
       filter: { kind: 'enum', options: TAG_OPTIONS },
       accessor: (a) => [
         ...(a.isEmpty ? ['Empty'] : []),
+        ...(a.isGcpBacked ? ['GCP-backed'] : []),
         ...(typeof a.description === 'string'
           ? [a.description.trim() ? 'No tag' : 'No description']
           : []),
@@ -506,9 +507,14 @@
     {#if visible.has('assetId')}<td class="id-cell" title={a.assetId}>{a.assetId}</td>{/if}
     {#if visible.has('tag')}
       <td>
-        {#if typeof a.description === 'string' || a.publicShared || a.isEmpty === true}
+        {#if
+          typeof a.description === 'string' ||
+          a.publicShared ||
+          a.isEmpty === true ||
+          a.isGcpBacked}
           <AssetQualityTags
             description={a.description}
+            isGcpBacked={a.isGcpBacked}
             publicShared={a.publicShared}
             empty={a.isEmpty}
           />

@@ -15,6 +15,7 @@ import * as vscode from 'vscode';
 import {
   getAsset,
   getAssetIamPolicy,
+  hasGcpUri,
   listAssets,
   EEAsset,
 } from '../../sidebar/assets/eeApiClient.js';
@@ -116,6 +117,7 @@ export async function openAssetsPanel(
       description:
         a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
       publicShared: publicSharingByAsset.get(a.name),
+      isGcpBacked: hasGcpUri(a),
       isContainer: CONTAINER_TYPES.has(a.type),
       isEmpty: emptyContainers.get(a.name),
       assetId: a.name,
@@ -160,6 +162,9 @@ export async function openAssetsPanel(
                           return;
                         }
                         asset.properties = metadata.properties ?? {};
+                        if (metadata.gcp_uri !== undefined) {
+                          asset.gcp_uri = metadata.gcp_uri;
+                        }
                         sendData(isLoading());
                       })
                       .catch(() => undefined)

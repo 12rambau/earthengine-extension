@@ -11,7 +11,7 @@
 </script>
 
 <div class="sidebar-info">
-  <AssetQualityTags description={metadata.description} />
+  <AssetQualityTags description={metadata.description} isGcpBacked={metadata.isGcpBacked} />
   <div class="info-row">
     <span class="info-label">{idLabel}</span>
     <span class="info-value asset-id" class:copyable-id={oncopy} title={metadata.assetId}>

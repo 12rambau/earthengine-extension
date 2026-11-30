@@ -31,6 +31,7 @@ export interface EEAsset {
   endTime?: string;
   sizeBytes?: string;
   featureCount?: string;
+  gcp_uri?: string | null;
   featureViewAssetLocation?: {
     assetOptions?: {
       featureViewAttributes?: { name: string; type: string }[];
@@ -40,6 +41,14 @@ export interface EEAsset {
   properties?: Record<string, unknown>;
   bands?: EEBand[];
   geometry?: unknown;
+}
+
+/** Returns whether an asset has a non-null Google Cloud Storage URI. */
+export function hasGcpUri(asset: EEAsset): boolean {
+  return (
+    (asset.gcp_uri !== null && asset.gcp_uri !== undefined) ||
+    (asset.properties?.['gcp_uri'] !== null && asset.properties?.['gcp_uri'] !== undefined)
+  );
 }
 
 /** Band metadata within an Earth Engine image asset. */
