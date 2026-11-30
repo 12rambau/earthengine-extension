@@ -35,6 +35,7 @@
   let overlays = $state([]);
   let layersPanelVisible = $state(false);
   let mapLayoutVisible = $state(false);
+  let mapNumbersVisible = $state(false);
   let mapLayout = $state(normalizeMapLayout(null));
   let geometriesPanelVisible = $state(false);
   let drawMode = $state(null);
@@ -776,6 +777,7 @@
         onactive={(paneId) => (activePaneId = paneId)}
         onhover={hoverMap}
         onleave={leaveMap}
+        showMapNumber={mapNumbersVisible}
       />
     {/snippet}
   </MapSplitView>
@@ -878,6 +880,14 @@
       />
     {/snippet}
   </MapMenu>
+  <MapButton
+    active={mapNumbersVisible}
+    title="Reveal map numbers"
+    aria-label="Reveal map numbers"
+    onclick={() => (mapNumbersVisible = !mapNumbersVisible)}
+  >
+    <span aria-hidden="true">#</span>
+  </MapButton>
   <MapButton
     active={activeMode === 'plan'}
     title="Toggle plan view"

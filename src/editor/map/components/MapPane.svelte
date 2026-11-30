@@ -2,7 +2,17 @@
 <script>
   import L from 'leaflet';
 
-  let { id, center = [0, 0], zoom = 2, oncreate, onremove, onactive, onhover, onleave } = $props();
+  let {
+    id,
+    center = [0, 0],
+    zoom = 2,
+    showMapNumber = false,
+    oncreate,
+    onremove,
+    onactive,
+    onhover,
+    onleave,
+  } = $props();
 
   function mount(node) {
     const map = L.map(node, { center, zoom, zoomControl: false });
@@ -28,6 +38,9 @@
   role="presentation"
 >
   <div class="leaflet-surface" use:mount></div>
+  {#if showMapNumber}
+    <div class="map-number" aria-hidden="true">Map {id}</div>
+  {/if}
 </div>
 
 <style>
@@ -40,5 +53,21 @@
   }
   .map-pane {
     position: relative;
+  }
+  .map-number {
+    position: absolute;
+    z-index: 1000;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: var(--vscee-space-sm) var(--vscee-space-lg);
+    border-radius: var(--vscee-radius-md);
+    background: var(--vscee-color-button-background);
+    color: var(--vscee-color-button-foreground);
+    box-shadow: var(--vscee-shadow-sm);
+    font-size: var(--vscee-font-xl);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
   }
 </style>
