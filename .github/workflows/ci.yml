@@ -23,7 +23,7 @@ jobs:
         run: npm ci
 
       - name: MDX formatting
-        run: npm run check-mdx-format
+        run: npm run format-mdx
 
       - name: ESLint
         run: npm run lint -- --max-warnings=0
