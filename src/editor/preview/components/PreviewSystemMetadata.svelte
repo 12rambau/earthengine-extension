@@ -1,6 +1,7 @@
 <!-- PreviewSystemMetadata: asset ID, dates, size and counts in preview sidebars -->
 <script>
   import DatePicker from '../../components/DatePicker.svelte';
+  import AssetQualityTags from './AssetQualityTags.svelte';
 
   let {
     metadata, editing, saving, startTime = $bindable(), endTime = $bindable(),
@@ -10,6 +11,7 @@
 </script>
 
 <div class="sidebar-info">
+  <AssetQualityTags description={metadata.description} />
   <div class="info-row">
     <span class="info-label">{idLabel}</span>
     <span class="info-value asset-id" class:copyable-id={oncopy} title={metadata.assetId}>

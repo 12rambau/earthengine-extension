@@ -120,6 +120,7 @@ function openGenericPreview(
   const initJson = JSON.stringify({
     title: asset.id || asset.name,
     assetType: asset.type,
+    description: String(asset.properties?.['description'] ?? ''),
     updated: asset.updateTime
       ? dayjs.utc(asset.updateTime).format('YYYY-MM-DD HH:mm:ss [UTC]')
       : 'N/A',
