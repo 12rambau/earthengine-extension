@@ -38,20 +38,33 @@ export class MapInspector {
     layers: ReadonlyMap<number, EeLayer>,
     postMessage: (msg: unknown) => void,
   ): Promise<void> {
-    const eeAny = (await ensureEe()) as any;
-
     // Approximate ground resolution in metres at the click latitude.
     const scale = Math.max(
       1,
       Math.round((40075016 * Math.cos((lat * Math.PI) / 180)) / (256 * 2 ** zoom)),
     );
-    const point = eeAny.Geometry.Point([lng, lat]);
+    const visibleLayers = [...layers.values()].filter((layer) => layer.shown);
     const results: InspectResult[] = [];
 
-    for (const [, layer] of layers) {
-      if (!layer.shown) {
-        continue;
+    if (visibleLayers.length === 0) {
+      postMessage({ type: 'inspectResult', data: { lat, lng, scale, results } });
+      return;
+    }
+
+    let eeAny: any;
+    try {
+      eeAny = await ensureEe();
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      for (const layer of visibleLayers) {
+        results.push({ name: layer.name, values: {}, error });
       }
+      postMessage({ type: 'inspectResult', data: { lat, lng, scale, results } });
+      return;
+    }
+
+    const point = eeAny.Geometry.Point([lng, lat]);
+    for (const layer of visibleLayers) {
       try {
         if (layer.sourceType === 'featureCollection') {
           const collection = eeAny.FeatureCollection(eeAny.Deserializer.fromJSON(layer.serialized));
