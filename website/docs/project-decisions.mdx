@@ -8,6 +8,30 @@ This page records the opinionated choices that shape Earth Engine for VS Code. T
 is to focus Earth Engine scripting support and examples on Python rather than trying to
 cover both client libraries.
 
+## Google Cloud resources are user-managed
+
+Earth Engine originally did not require a Google Cloud project. The Code Editor still
+needs to support older accounts and assets from before projects became part of the
+standard setup, even though project and asset management have since moved to Google
+Cloud. This extension starts with a Google Cloud project selected in the active profile,
+so it does not need to preserve that legacy path.
+
+The extension needs a Cloud Storage bucket that you control to stage local files before
+Earth Engine can ingest them. Staged files are cleaned up after ingestion, with a bucket
+lifecycle rule as a backstop, but the bucket and any associated cloud costs remain your
+responsibility. A user-managed bucket is also the foundation for future workflows such
+as registering assets and accessing BigQuery-backed FeatureCollections directly. For Map
+Tiles API keys and their cost controls, see the
+[basemap setup guide](./settings#setting-up-the-api-key).
+
+:::warning[The Code Editor staging bucket is not available here]
+
+The Code Editor may use an internal, managed staging bucket that is not a regular
+Google Cloud Storage bucket you can access from an extension. Choose a bucket in a
+Google Cloud project you control when staging files from VS Code.
+
+:::
+
 ## Python is the scripting focus
 
 Earth Engine for VS Code is aimed at scientific scripting. Python is a natural fit for
