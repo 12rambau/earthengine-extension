@@ -120,11 +120,55 @@ export async function openAssetsPanel(
     });
   }
 
+  const metadataQueue: {
+    asset: EEAsset;
+    token: string;
+    gen: number;
+    parent: string;
+    isLoading: () => boolean;
+  }[] = [];
+  let metadataWorkerRunning = false;
+
+  async function processMetadataQueue(): Promise<void> {
+    if (metadataWorkerRunning) {
+      return;
+    }
+    metadataWorkerRunning = true;
+    try {
+      while (metadataQueue.length > 0) {
+        const batch = metadataQueue.splice(0, METADATA_BATCH_SIZE);
+        await Promise.all(
+          batch.map(async ({ asset, token, gen, parent, isLoading }) => {
+            if (gen !== generation || currentParentPath !== parent) {
+              return;
+            }
+            try {
+              const metadata = await getAsset(asset.name, token);
+              if (gen !== generation || currentParentPath !== parent) {
+                return;
+              }
+              asset.properties = metadata.properties ?? {};
+              sendData(isLoading());
+            } catch {
+              // Unavailable metadata must remain unknown, not a confirmed empty description.
+            }
+          }),
+        );
+      }
+    } finally {
+      metadataWorkerRunning = false;
+      if (metadataQueue.length > 0) {
+        void processMetadataQueue();
+      }
+    }
+  }
+
   /** Streams all pages of a folder's children, sending data after each page. */
   async function loadAndStream(parent: string): Promise<void> {
     const gen = ++generation;
     currentParentPath = parent;
     allAssets = [];
+    let isLoading = true;
     let pageToken: string | undefined;
     do {
       const t = await authService.getToken();
@@ -136,27 +180,16 @@ export async function openAssetsPanel(
         return; // superseded by a newer navigation
       }
       const assets = response.assets || [];
-      for (let i = 0; i < assets.length; i += METADATA_BATCH_SIZE) {
-        await Promise.all(
-          assets.slice(i, i + METADATA_BATCH_SIZE).map(async (asset) => {
-            if (asset.properties !== undefined) {
-              return;
-            }
-            try {
-              const metadata = await getAsset(asset.name, t);
-              asset.properties = metadata.properties ?? {};
-            } catch {
-              // Unavailable metadata must remain unknown, not a confirmed empty description.
-            }
-          }),
-        );
-        if (gen !== generation) {
-          return;
-        }
-      }
       allAssets.push(...assets);
       pageToken = response.nextPageToken;
-      sendData(!!(pageToken && allAssets.length < MAX_ASSETS));
+      isLoading = !!(pageToken && allAssets.length < MAX_ASSETS);
+      sendData(isLoading);
+      metadataQueue.push(
+        ...assets
+          .filter((asset) => asset.properties === undefined)
+          .map((asset) => ({ asset, token: t, gen, parent, isLoading: () => isLoading })),
+      );
+      void processMetadataQueue();
     } while (pageToken && allAssets.length < MAX_ASSETS);
   }
 
