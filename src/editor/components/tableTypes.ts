@@ -6,7 +6,7 @@
 // VALUES AND FILTERS
 // ==================================================================
 /** A raw value that a table column can compare, sort, or filter. */
-export type TableValue = string | number | Date | null | undefined;
+export type TableValue = string | string[] | number | Date | null | undefined;
 
 /** The supported direction for a column sort. */
 export type TableSortDirection = 1 | -1;

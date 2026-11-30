@@ -12,7 +12,13 @@
 
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { getAsset, hasGcpUri, listAssets, EEAsset } from '../../sidebar/assets/eeApiClient.js';
+import {
+  getAsset,
+  getAssetIamPolicy,
+  hasGcpUri,
+  listAssets,
+  EEAsset,
+} from '../../sidebar/assets/eeApiClient.js';
 import { AuthService } from '../../auth/index.js';
 import { openAssetPreview } from '../preview/assetPreviewPanel.js';
 import { listBuckets } from '../../shared/gcsClient.js';
@@ -94,6 +100,8 @@ export async function openAssetsPanel(
       : rootPath;
   let currentParentPath = initialParent;
   let allAssets: EEAsset[] = [];
+  const emptyContainers = new Map<string, boolean>();
+  const publicSharingByAsset = new Map<string, boolean>();
   let collectionImages: CollectionRaster[] = [];
   let collectionSource: 'zarr' | 'cogs' | 'vrt' | undefined;
   let collectionGeneration = 0;
@@ -108,8 +116,10 @@ export async function openAssetsPanel(
       type: a.type,
       description:
         a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
+      publicShared: publicSharingByAsset.get(a.name),
       isGcpBacked: hasGcpUri(a),
       isContainer: CONTAINER_TYPES.has(a.type),
+      isEmpty: emptyContainers.get(a.name),
       assetId: a.name,
     }));
     panel.webview.postMessage({
@@ -144,17 +154,53 @@ export async function openAssetsPanel(
               return;
             }
             try {
-              const metadata = await getAsset(asset.name, token);
-              if (gen !== generation || currentParentPath !== parent) {
-                return;
-              }
-              asset.properties = metadata.properties ?? {};
-              if (metadata.gcp_uri !== undefined) {
-                asset.gcp_uri = metadata.gcp_uri;
-              }
-              sendData(isLoading());
+              const metadataRequest =
+                asset.properties === undefined
+                  ? getAsset(asset.name, token)
+                      .then((metadata) => {
+                        if (gen !== generation || currentParentPath !== parent) {
+                          return;
+                        }
+                        asset.properties = metadata.properties ?? {};
+                        if (metadata.gcp_uri !== undefined) {
+                          asset.gcp_uri = metadata.gcp_uri;
+                        }
+                        sendData(isLoading());
+                      })
+                      .catch(() => undefined)
+                  : Promise.resolve();
+              const emptyContainerRequest =
+                CONTAINER_TYPES.has(asset.type) && !emptyContainers.has(asset.name)
+                  ? listAssets(asset.name, token, 1)
+                      .then((children) => {
+                        if (gen !== generation || currentParentPath !== parent) {
+                          return;
+                        }
+                        emptyContainers.set(asset.name, !children.assets?.length);
+                        sendData(isLoading());
+                      })
+                      .catch(() => undefined)
+                  : Promise.resolve();
+              const sharingRequest = getAssetIamPolicy(asset.name, token)
+                .then((policy) => {
+                  if (gen !== generation || currentParentPath !== parent) {
+                    return;
+                  }
+                  publicSharingByAsset.set(
+                    asset.name,
+                    policy.bindings?.some(
+                      (binding) =>
+                        ['roles/viewer', 'roles/editor', 'roles/owner'].includes(binding.role) &&
+                        !binding.condition &&
+                        binding.members?.includes('allUsers'),
+                    ) ?? false,
+                  );
+                  sendData(isLoading());
+                })
+                .catch(() => undefined);
+              await Promise.all([metadataRequest, emptyContainerRequest, sharingRequest]);
             } catch {
-              // Unavailable metadata must remain unknown, not a confirmed empty description.
+              // Unavailable metadata, child listings, and sharing settings remain unknown.
             }
           }),
         );
@@ -172,6 +218,8 @@ export async function openAssetsPanel(
     const gen = ++generation;
     currentParentPath = parent;
     allAssets = [];
+    emptyContainers.clear();
+    publicSharingByAsset.clear();
     let isLoading = true;
     let pageToken: string | undefined;
     do {
@@ -189,9 +237,7 @@ export async function openAssetsPanel(
       isLoading = !!(pageToken && allAssets.length < MAX_ASSETS);
       sendData(isLoading);
       metadataQueue.push(
-        ...assets
-          .filter((asset) => asset.properties === undefined)
-          .map((asset) => ({ asset, token: t, gen, parent, isLoading: () => isLoading })),
+        ...assets.map((asset) => ({ asset, token: t, gen, parent, isLoading: () => isLoading })),
       );
       void processMetadataQueue();
     } while (pageToken && allAssets.length < MAX_ASSETS);
