@@ -9,7 +9,7 @@
   import CollectionDialog from './CollectionDialog.svelte';
   import AssetQualityTags from '../preview/components/AssetQualityTags.svelte';
 
-  const TAG_OPTIONS = ['Empty', 'GCP-backed', 'No description', 'No tag'];
+  const TAG_OPTIONS = ['Empty', 'GCP-backed', 'No description', 'No tag', 'Public'];
   const saved = getInitData();
 
   const ALL_COLS = [
@@ -58,6 +58,7 @@
         ...(a.type !== 'FOLDER' && typeof a.description === 'string'
           ? [a.description.trim() ? 'No tag' : 'No description']
           : []),
+        ...(a.type !== 'FOLDER' && a.publicShared ? ['Public'] : []),
       ],
     },
     { key: 'actions', label: 'Actions', required: true },
@@ -508,11 +509,13 @@
       <td>
         {#if
           (a.type !== 'FOLDER' && typeof a.description === 'string') ||
+          (a.type !== 'FOLDER' && a.publicShared) ||
           a.isEmpty === true ||
           a.isGcpBacked}
           <AssetQualityTags
             description={a.type === 'FOLDER' ? null : a.description}
             isGcpBacked={a.isGcpBacked}
+            publicShared={a.type !== 'FOLDER' && a.publicShared}
             empty={a.isEmpty}
           />
         {/if}

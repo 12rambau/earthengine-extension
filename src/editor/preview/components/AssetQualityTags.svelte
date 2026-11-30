@@ -3,6 +3,7 @@
   let {
     description = null,
     isGcpBacked = false,
+    publicShared = false,
     empty = false,
   } = $props();
 </script>
@@ -10,6 +11,7 @@
 {#if
   (typeof description === 'string' && !description.trim()) ||
   isGcpBacked ||
+  publicShared ||
   empty}
   <ul class="quality-tags" aria-label="Asset quality tags">
     {#if typeof description === 'string' && !description.trim()}
@@ -17,6 +19,9 @@
     {/if}
     {#if isGcpBacked}
       <li title="This asset is backed by a Google Cloud Storage file.">GCP-backed</li>
+    {/if}
+    {#if publicShared}
+      <li title="Anyone can read this asset.">Public</li>
     {/if}
     {#if empty}
       <li title="This container has no assets.">Empty</li>
@@ -40,6 +45,5 @@
       border-radius: var(--vscee-radius-xl);
       font-size: var(--vscee-font-xs);
     }
-
   }
 </style>
