@@ -58,6 +58,12 @@
           : typeof a.description === 'string'
             ? (a.description.trim() ? 'No tag' : 'No description')
             : undefined,
+      filterAccessor: (a) => [
+        ...(a.isEmpty ? ['Empty'] : []),
+        ...(typeof a.description === 'string'
+          ? [a.description.trim() ? 'No tag' : 'No description']
+          : []),
+      ],
     },
     { key: 'actions', label: 'Actions', required: true },
   ];

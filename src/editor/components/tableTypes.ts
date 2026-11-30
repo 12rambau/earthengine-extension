@@ -79,6 +79,7 @@ export interface TableColumn<Row> {
   sortable?: boolean;
   filter?: TableFilterDefinition;
   accessor?: (row: Row) => TableValue;
+  filterAccessor?: (row: Row) => readonly string[];
   compare?: (left: Row, right: Row, direction: TableSortDirection) => number;
 }
 

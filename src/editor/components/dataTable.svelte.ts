@@ -282,6 +282,9 @@ function matchesFilters<Row>(
 ): boolean {
   return Object.entries(filters).every(([key, filter]) => {
     const column = columns.find((candidate) => candidate.key === key);
+    if (filter.kind === 'enum' && column?.filterAccessor) {
+      return filter.values.some((value) => column.filterAccessor!(row).includes(value));
+    }
     return !!column?.accessor && matchesFilter(column.accessor(row), filter);
   });
 }
