@@ -94,6 +94,7 @@ export async function openAssetsPanel(
       : rootPath;
   let currentParentPath = initialParent;
   let allAssets: EEAsset[] = [];
+  const emptyContainers = new Map<string, boolean>();
   let collectionImages: CollectionRaster[] = [];
   let collectionSource: 'zarr' | 'cogs' | 'vrt' | undefined;
   let collectionGeneration = 0;
@@ -109,6 +110,7 @@ export async function openAssetsPanel(
       description:
         a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
       isContainer: CONTAINER_TYPES.has(a.type),
+      isEmpty: emptyContainers.get(a.name),
       assetId: a.name,
     }));
     panel.webview.postMessage({
@@ -142,15 +144,33 @@ export async function openAssetsPanel(
             if (gen !== generation || currentParentPath !== parent) {
               return;
             }
-            try {
-              const metadata = await getAsset(asset.name, token);
-              if (gen !== generation || currentParentPath !== parent) {
-                return;
+            let changed = false;
+            if (asset.properties === undefined) {
+              try {
+                const metadata = await getAsset(asset.name, token);
+                if (gen !== generation || currentParentPath !== parent) {
+                  return;
+                }
+                asset.properties = metadata.properties ?? {};
+                changed = true;
+              } catch {
+                // Unavailable metadata must remain unknown, not a confirmed empty description.
               }
-              asset.properties = metadata.properties ?? {};
+            }
+            if (CONTAINER_TYPES.has(asset.type) && !emptyContainers.has(asset.name)) {
+              try {
+                const children = await listAssets(asset.name, token, 1);
+                if (gen !== generation || currentParentPath !== parent) {
+                  return;
+                }
+                emptyContainers.set(asset.name, !children.assets?.length);
+                changed = true;
+              } catch {
+                // Unavailable child listings must remain unknown, not be marked empty.
+              }
+            }
+            if (changed && gen === generation && currentParentPath === parent) {
               sendData(isLoading());
-            } catch {
-              // Unavailable metadata must remain unknown, not a confirmed empty description.
             }
           }),
         );
@@ -168,6 +188,7 @@ export async function openAssetsPanel(
     const gen = ++generation;
     currentParentPath = parent;
     allAssets = [];
+    emptyContainers.clear();
     let isLoading = true;
     let pageToken: string | undefined;
     do {
@@ -186,7 +207,11 @@ export async function openAssetsPanel(
       sendData(isLoading);
       metadataQueue.push(
         ...assets
-          .filter((asset) => asset.properties === undefined)
+          .filter(
+            (asset) =>
+              asset.properties === undefined ||
+              (CONTAINER_TYPES.has(asset.type) && !emptyContainers.has(asset.name)),
+          )
           .map((asset) => ({ asset, token: t, gen, parent, isLoading: () => isLoading })),
       );
       void processMetadataQueue();

@@ -1,11 +1,16 @@
 <!-- AssetQualityTags: quality indicators for the displayed asset -->
 <script>
-  let { description = '' } = $props();
+  let { description, empty = false } = $props();
 </script>
 
-{#if !description.trim()}
+{#if (typeof description === 'string' && !description.trim()) || empty}
   <ul class="quality-tags" aria-label="Asset quality tags">
-    <li title="This asset has no description.">No description</li>
+    {#if typeof description === 'string' && !description.trim()}
+      <li title="This asset has no description.">No description</li>
+    {/if}
+    {#if empty}
+      <li title="This container has no assets.">Empty</li>
+    {/if}
   </ul>
 {/if}
 
