@@ -103,21 +103,22 @@
     }
     clearTracking();
     const handleMouseMove = (event) => {
-      if (!active || !entry?.visible) {
+      if ((!active && event.type !== 'scalepointer') || !entry?.visible) {
         return;
       }
       const bounds = root.getBoundingClientRect();
+      const point = pane.latLngToContainerPoint(event.latlng);
       cursorTooltipX = Math.max(
         0,
         Math.min(
-          event.originalEvent.clientX - bounds.left + 12,
+          point.x + 12,
           bounds.width - (cursorTooltip?.offsetWidth ?? 120),
         ),
       );
       cursorTooltipY = Math.max(
         0,
         Math.min(
-          event.originalEvent.clientY - bounds.top + 12,
+          point.y + 12,
           bounds.height - (cursorTooltip?.offsetHeight ?? 40),
         ),
       );
@@ -125,10 +126,14 @@
     };
     const handleMouseOut = () => clearTracking();
     pane.on('mousemove', handleMouseMove);
+    pane.on('scalepointer', handleMouseMove);
+    pane.on('scalepointerclear', handleMouseOut);
     pane.on('mouseout', handleMouseOut);
     pane.on('movestart zoomstart', handleMouseOut);
     return () => {
       pane.off('mousemove', handleMouseMove);
+      pane.off('scalepointer', handleMouseMove);
+      pane.off('scalepointerclear', handleMouseOut);
       pane.off('mouseout', handleMouseOut);
       pane.off('movestart zoomstart', handleMouseOut);
     };

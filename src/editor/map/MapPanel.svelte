@@ -168,6 +168,9 @@
   function clearGridPointer() {
     pointerLatLng = null;
     hoveredPaneId = null;
+    for (const pane of Object.values(paneMaps)) {
+      pane.fire('scalepointerclear');
+    }
     for (const [id, marker] of Object.entries(ghostMarkers)) {
       marker.remove();
       delete ghostMarkers[id];
@@ -179,6 +182,7 @@
       return;
     }
     for (const [id, pane] of Object.entries(paneMaps)) {
+      pane.fire('scalepointer', { latlng: pointerLatLng });
       if (Number(id) === hoveredPaneId) {
         ghostMarkers[id]?.remove();
         delete ghostMarkers[id];
