@@ -3,21 +3,15 @@
   import { onDestroy, tick } from 'svelte';
   import MapSlider from './MapSlider.svelte';
   import { vscode } from '../../../shared/vscode.ts';
-  import {
-    mdiClose,
-    mdiEye,
-    mdiEyeOff,
-    mdiRuler,
-    mdiTrashCan,
-    mdiTune,
-  } from '../../../shared/icons.ts';
+  import { mdiClose, mdiEye, mdiEyeOff, mdiTrashCan, mdiTune } from '../../../shared/icons.ts';
 
   let {
     overlays = [],
     panes = [],
     mapIds = [],
     visible = $bindable(false),
-    activeScaleIndex = $bindable(-1),
+    scaleLayersByMap = {},
+    onscale,
     onvisibility,
     onzoom,
     onopacity,
@@ -157,17 +151,6 @@
     }
   }
 
-  function toggleScale(index) {
-    if (activeScaleIndex === index) {
-      activeScaleIndex = -1;
-    } else {
-      if (!overlays[index].visible) {
-        toggleLayerVisibility(index);
-      }
-      activeScaleIndex = index;
-    }
-  }
-
   function openVizEditor(layerIndex) {
     vscode.postMessage({ type: 'openVizEditor', data: { layerIndex } });
   }
@@ -286,31 +269,21 @@
                   {#if entry.visParams && (entry.visParams.palette || entry.visParams.bands)}
                     <button
                       class="map-btn layer-vis-btn"
-                      class:active={activeScaleIndex === index}
-                      title="Toggle scale"
-                      onclick={() => toggleScale(index)}
+                      class:active={scaleLayersByMap[mapIds[paneIndex]] === entry.layerIndex}
+                      title="Toggle colorbar for this map"
+                      aria-label={`Toggle colorbar for ${entry.name} on Map ${mapIds[paneIndex]}`}
+                      aria-pressed={scaleLayersByMap[mapIds[paneIndex]] === entry.layerIndex}
+                      onclick={() => onscale(entry.layerIndex)}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="14"
-                        height="14"
-                        aria-hidden="true"
-                        fill="currentColor"><path d={mdiRuler} /></svg
-                      >
+                      <i class="codicon codicon-symbol-ruler" aria-hidden="true"></i>
                     </button>
                   {:else}
                     <button
                       class="map-btn layer-vis-btn"
                       style="visibility:hidden"
-                      title="Toggle scale"
+                      title="Colorbar unavailable"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="14"
-                        height="14"
-                        aria-hidden="true"
-                        fill="currentColor"><path d={mdiRuler} /></svg
-                      >
+                      <i class="codicon codicon-symbol-ruler" aria-hidden="true"></i>
                     </button>
                   {/if}
                   <button

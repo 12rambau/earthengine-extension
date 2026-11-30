@@ -2,7 +2,7 @@
 <script>
   import { intervalStops } from '../../../shared/sepalViz.ts';
 
-  let { maps = {}, overlays = [], activeScaleIndex = -1 } = $props();
+  let { map, paneId, entry, active = false } = $props();
 
   // ----------------------------------------------------------------
   // STATE
@@ -11,6 +11,8 @@
   let cursorTooltipText = $state('');
   let cursorTooltipX = $state(0);
   let cursorTooltipY = $state(0);
+  let scaleRoot = $state(null);
+  let cursorTooltip = $state(null);
   let _sampleCanvas = null;
 
   // ----------------------------------------------------------------
@@ -18,11 +20,7 @@
   // ----------------------------------------------------------------
 
   let scaleData = $derived.by(() => {
-    if (activeScaleIndex < 0) {
-      return null;
-    }
-    const entry = overlays[activeScaleIndex];
-    if (!entry || !entry.visParams) {
+    if (!entry?.visible || !entry.visParams) {
       return null;
     }
     const vp = entry.visParams;
@@ -96,23 +94,49 @@
   // ----------------------------------------------------------------
 
   $effect(() => {
-    const listeners = Object.entries(maps).map(([id, pane]) => {
-      const handleMouseMove = (event) => {
-        cursorTooltipX = event.originalEvent.clientX;
-        cursorTooltipY = event.originalEvent.clientY;
-        updateScaleFromMap(event.latlng, pane, Number(id));
-      };
-      const handleMouseOut = () => {
-        cursorTooltipText = '';
-      };
-      pane.on('mousemove', handleMouseMove);
-      pane.on('mouseout', handleMouseOut);
-      return () => {
-        pane.off('mousemove', handleMouseMove);
-        pane.off('mouseout', handleMouseOut);
-      };
-    });
-    return () => listeners.forEach((remove) => remove());
+    const pane = map;
+    const root = scaleRoot;
+    const data = scaleData;
+    cursorTooltipText = '';
+    if (!pane || !root || !data) {
+      return;
+    }
+    clearTracking();
+    const handleMouseMove = (event) => {
+      if ((!active && event.type !== 'scalepointer') || !entry?.visible) {
+        return;
+      }
+      const bounds = root.getBoundingClientRect();
+      const point = pane.latLngToContainerPoint(event.latlng);
+      cursorTooltipX = Math.max(
+        0,
+        Math.min(
+          point.x + 12,
+          bounds.width - (cursorTooltip?.offsetWidth ?? 120),
+        ),
+      );
+      cursorTooltipY = Math.max(
+        0,
+        Math.min(
+          point.y + 12,
+          bounds.height - (cursorTooltip?.offsetHeight ?? 40),
+        ),
+      );
+      updateScaleFromMap(event.latlng, pane);
+    };
+    const handleMouseOut = () => clearTracking();
+    pane.on('mousemove', handleMouseMove);
+    pane.on('scalepointer', handleMouseMove);
+    pane.on('scalepointerclear', handleMouseOut);
+    pane.on('mouseout', handleMouseOut);
+    pane.on('movestart zoomstart', handleMouseOut);
+    return () => {
+      pane.off('mousemove', handleMouseMove);
+      pane.off('scalepointer', handleMouseMove);
+      pane.off('scalepointerclear', handleMouseOut);
+      pane.off('mouseout', handleMouseOut);
+      pane.off('movestart zoomstart', handleMouseOut);
+    };
   });
 
   // ----------------------------------------------------------------
@@ -162,8 +186,7 @@
     return [(hue / 6 + 1) % 1, delta / max, max];
   }
 
-  function sampleOverlayPixel(latlng, index, pane, paneId) {
-    const entry = overlays[index];
+  function sampleOverlayPixel(latlng, pane) {
     if (!entry || !entry.visible) {
       return null;
     }
@@ -204,19 +227,27 @@
     return null;
   }
 
-  function updateScaleFromMap(latlng, pane, paneId) {
-    if (activeScaleIndex < 0) {
-      return;
-    }
-    const rgba = sampleOverlayPixel(latlng, activeScaleIndex, pane, paneId);
+  function clearTracking() {
+    scaleRoot?.querySelectorAll('.scale-pointer').forEach((pointer) => {
+      pointer.style.display = 'none';
+    });
+    scaleRoot?.querySelectorAll('.scale-max').forEach((element, index) => {
+      element.textContent =
+        scaleData?.type === 'categorical'
+          ? `${scaleData.palette.length} ${scaleData.breaks.length > 0 ? 'intervals' : 'classes'}`
+          : scaleData?.rows[index]
+            ? `${fmtVal(scaleData.rows[index].min)}–${fmtVal(scaleData.rows[index].max)}`
+            : '';
+    });
+    cursorTooltipText = '';
+  }
+
+  function updateScaleFromMap(latlng, pane) {
+    const rgba = sampleOverlayPixel(latlng, pane);
     if (!rgba || rgba[3] === 0) {
-      document.querySelectorAll('.scale-pointer').forEach((pointer) => {
-        pointer.style.display = 'none';
-      });
-      cursorTooltipText = '';
+      clearTracking();
       return;
     }
-    const entry = overlays[activeScaleIndex];
     if (!entry || !entry.visParams) {
       return;
     }
@@ -239,7 +270,7 @@
       return;
     }
 
-    const rows = document.querySelectorAll('.scale-row');
+    const rows = scaleRoot.querySelectorAll('.scale-row');
     if (palette && bands.length <= 1 && rows[0]) {
       const bestIndex = findClosestPaletteIndex(rgba, palette);
       const percent = palette.length > 1 ? bestIndex / (palette.length - 1) : 0;
@@ -309,9 +340,9 @@
   }
 
   function highlightCategoryDOM(index) {
-    const segments = document.querySelectorAll('.scale-cat-segment');
-    const pointer = document.querySelector('.scale-cat-pointer');
-    const maxElement = document.querySelector('.scale-bar .scale-max');
+    const segments = scaleRoot.querySelectorAll('.scale-cat-segment');
+    const pointer = scaleRoot.querySelector('.scale-cat-pointer');
+    const maxElement = scaleRoot.querySelector('.scale-bar .scale-max');
     const count = segments.length;
     if (!pointer || count === 0) {
       return null;
@@ -349,82 +380,96 @@
     if (pointer) {
       pointer.style.display = 'none';
     }
+    clearTracking();
   }
 </script>
 
 {#if scaleData}
-  <div class="scale-bar visible">
-    {#if scaleData.type === 'categorical'}
-      <div class="scale-row">
-        <span class="scale-label"></span>
-        <div class="scale-gradient-wrap scale-cat-wrap">
-          {#each scaleData.palette as color, i}
-            {@const catLabel =
-              scaleData.breaks.length > i + 1
-                ? (scaleData.labels[i] ? scaleData.labels[i] + ' ' : '') +
-                  '[' +
-                  fmtVal(scaleData.breaks[i]) +
-                  ', ' +
-                  fmtVal(scaleData.breaks[i + 1]) +
-                  ')'
-                : (scaleData.labels[i] || 'Class ' + i) +
-                  (scaleData.values[i] != null ? ' (' + scaleData.values[i] + ')' : '')}
-            <div
-              class="scale-cat-segment"
-              style="background:{color.startsWith('#') ? color : '#' + color};width:{(scaleData
-                .stops[i + 1] -
-                scaleData.stops[i]) *
-                100}%"
-              data-index={i}
-              data-cat-label={catLabel}
-            ></div>
-          {/each}
-          <div class="scale-pointer scale-cat-pointer"></div>
-        </div>
-        <span class="scale-max"
-          >{scaleData.palette.length} {scaleData.breaks.length > 0 ? 'intervals' : 'classes'}</span
-        >
-      </div>
-    {:else}
-      {#each scaleData.rows as row}
+  <div class="map-scale" bind:this={scaleRoot}>
+    <div class="scale-bar visible">
+      <div class="scale-title" title={entry.name}>Map {paneId} · {entry.name}</div>
+      {#if scaleData.type === 'categorical'}
         <div class="scale-row">
-          <span class="scale-label" title={row.band ? row.label + ' (' + row.band + ')' : row.label}
-            >{row.label}</span
-          >
-          <div
-            class="scale-gradient-wrap"
-            role="slider"
-            tabindex="0"
-            aria-valuenow={row.min}
-            aria-valuemin={row.min}
-            aria-valuemax={row.max}
-            onmousemove={(event) => handleScaleRowHover(event, row.min, row.max)}
-            onmouseleave={handleScaleRowLeave}
-          >
-            <div class="scale-gradient" style="background:{row.gradient}"></div>
-            <div class="scale-pointer"></div>
+          <span class="scale-label"></span>
+          <div class="scale-gradient-wrap scale-cat-wrap">
+            {#each scaleData.palette as color, i}
+              {@const catLabel =
+                scaleData.breaks.length > i + 1
+                  ? (scaleData.labels[i] ? scaleData.labels[i] + ' ' : '') +
+                    '[' +
+                    fmtVal(scaleData.breaks[i]) +
+                    ', ' +
+                    fmtVal(scaleData.breaks[i + 1]) +
+                    ')'
+                  : (scaleData.labels[i] || 'Class ' + i) +
+                    (scaleData.values[i] != null ? ' (' + scaleData.values[i] + ')' : '')}
+              <div
+                class="scale-cat-segment"
+                style="background:{color.startsWith('#') ? color : '#' + color};width:{(scaleData
+                  .stops[i + 1] -
+                  scaleData.stops[i]) *
+                  100}%"
+                data-index={i}
+                data-cat-label={catLabel}
+              ></div>
+            {/each}
+            <div class="scale-pointer scale-cat-pointer"></div>
           </div>
-          <span class="scale-max">{fmtVal(row.min)}–{fmtVal(row.max)}</span>
+          <span class="scale-max"
+            >{scaleData.palette.length}
+            {scaleData.breaks.length > 0 ? 'intervals' : 'classes'}</span
+          >
         </div>
-      {/each}
+      {:else}
+        {#each scaleData.rows as row}
+          <div class="scale-row">
+            <span
+              class="scale-label"
+              title={row.band ? row.label + ' (' + row.band + ')' : row.label}>{row.label}</span
+            >
+            <div
+              class="scale-gradient-wrap"
+              role="slider"
+              tabindex="0"
+              aria-valuenow={row.min}
+              aria-valuemin={row.min}
+              aria-valuemax={row.max}
+              onmousemove={(event) => handleScaleRowHover(event, row.min, row.max)}
+              onmouseleave={handleScaleRowLeave}
+            >
+              <div class="scale-gradient" style="background:{row.gradient}"></div>
+              <div class="scale-pointer"></div>
+            </div>
+            <span class="scale-max">{fmtVal(row.min)}–{fmtVal(row.max)}</span>
+          </div>
+        {/each}
+      {/if}
+    </div>
+    {#if cursorTooltipText}
+      <div
+        class="cursor-value-tooltip"
+        bind:this={cursorTooltip}
+        style="left: {cursorTooltipX}px; top: {cursorTooltipY}px;"
+      >
+        {cursorTooltipText}
+      </div>
     {/if}
-  </div>
-{/if}
-
-{#if activeScaleIndex >= 0 && cursorTooltipText}
-  <div
-    class="cursor-value-tooltip"
-    style="left: {cursorTooltipX + 12}px; top: {cursorTooltipY + 12}px;"
-  >
-    {cursorTooltipText}
   </div>
 {/if}
 
 <style>
   :global {
+    /* ==================================================================
+       MAP-LOCAL TRACK
+       ================================================================== */
+    .map-scale {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
     .scale-bar {
       position: absolute;
-      bottom: 20px;
+      bottom: 0;
       left: 0;
       right: 0;
       z-index: 1201;
@@ -433,6 +478,14 @@
       padding: var(--vscee-space-xxs) var(--vscee-space-lg);
       gap: var(--vscee-space-xs);
       flex-direction: column;
+      pointer-events: auto;
+    }
+    .scale-title {
+      font-size: var(--vscee-font-compact-xxs);
+      color: var(--vscee-color-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .scale-bar.visible {
       display: flex;
@@ -455,6 +508,7 @@
     }
     .scale-gradient-wrap {
       flex: 1;
+      min-width: 0;
       height: 12px;
       position: relative;
       border-radius: var(--vscee-radius-sm);
@@ -469,8 +523,11 @@
     .scale-max {
       font-size: var(--vscee-font-compact-xxs);
       color: var(--vscee-color-muted);
-      flex-shrink: 0;
+      flex: 0 0 70px;
       width: 70px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
@@ -508,7 +565,7 @@
       transition: left 0.1s ease-out;
     }
     .cursor-value-tooltip {
-      position: fixed;
+      position: absolute;
       pointer-events: none;
       z-index: 1000;
       background: var(--vscee-color-editor-background);

@@ -15,6 +15,13 @@ continuous, categorical, or interval rendering, and expose a scale. The inspecto
 samples visible layers at a clicked point, while the status bar reports coordinates and
 zoom.
 
+Use the ruler button beside a layer in **Layers** to select its colorbar. Each map can
+have its own selection; the colorbar and mouse values appear only on the map under the
+pointer, including in stacked layouts. The ruler button in the map toolbar hides or
+shows all tracking without clearing those selections. Hidden layers are not sampled.
+Mouse values are estimates from rendered tile colors; use the pixel inspector for
+server-evaluated values.
+
 The local Python bridge listens on `localhost:31415` for scripts that add Earth Engine
 tile layers or update the viewport.
 
