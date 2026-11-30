@@ -63,7 +63,7 @@
         paneId,
         requestId: currentRequest,
         zoom: pane.getZoom(),
-        layerIndices: panes[mapIds.indexOf(paneId)] ?? [],
+        layerIndices: [...(panes[mapIds.indexOf(paneId)] ?? [])],
       },
     });
   }
