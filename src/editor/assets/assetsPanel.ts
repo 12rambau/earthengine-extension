@@ -34,6 +34,9 @@ const MAX_ASSETS = 10_000;
 /** Number of assets fetched per API request while streaming. */
 const API_PAGE_SIZE = 200;
 
+/** Maximum number of concurrent asset metadata requests. */
+const METADATA_BATCH_SIZE = 10;
+
 const PREFS_KEY = 'earthengine.assets.prefs';
 const LAST_BUCKET_KEY = 'earthengine.assets.staging.lastBucket';
 
@@ -66,16 +69,18 @@ export async function openAssetsPanel(
   }
 
   const profile = authService.currentProfile!;
-  const panel = restoredPanel ?? vscode.window.createWebviewPanel(
-    'earthengine.assetsPanel',
-    'Asset Manager',
-    vscode.ViewColumn.One,
-    {
-      enableScripts: true,
-      retainContextWhenHidden: true,
-      localResourceRoots: [],
-    },
-  );
+  const panel =
+    restoredPanel ??
+    vscode.window.createWebviewPanel(
+      'earthengine.assetsPanel',
+      'Asset Manager',
+      vscode.ViewColumn.One,
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [],
+      },
+    );
   if (restoredPanel) {
     panel.webview.options = { enableScripts: true, localResourceRoots: [] };
   }
@@ -101,6 +106,8 @@ export async function openAssetsPanel(
       name: a.name,
       shortName: a.name.split('/').pop() || a.name,
       type: a.type,
+      description:
+        a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
       isContainer: CONTAINER_TYPES.has(a.type),
       assetId: a.name,
     }));
@@ -113,11 +120,55 @@ export async function openAssetsPanel(
     });
   }
 
+  const metadataQueue: {
+    asset: EEAsset;
+    token: string;
+    gen: number;
+    parent: string;
+    isLoading: () => boolean;
+  }[] = [];
+  let metadataWorkerRunning = false;
+
+  async function processMetadataQueue(): Promise<void> {
+    if (metadataWorkerRunning) {
+      return;
+    }
+    metadataWorkerRunning = true;
+    try {
+      while (metadataQueue.length > 0) {
+        const batch = metadataQueue.splice(0, METADATA_BATCH_SIZE);
+        await Promise.all(
+          batch.map(async ({ asset, token, gen, parent, isLoading }) => {
+            if (gen !== generation || currentParentPath !== parent) {
+              return;
+            }
+            try {
+              const metadata = await getAsset(asset.name, token);
+              if (gen !== generation || currentParentPath !== parent) {
+                return;
+              }
+              asset.properties = metadata.properties ?? {};
+              sendData(isLoading());
+            } catch {
+              // Unavailable metadata must remain unknown, not a confirmed empty description.
+            }
+          }),
+        );
+      }
+    } finally {
+      metadataWorkerRunning = false;
+      if (metadataQueue.length > 0) {
+        void processMetadataQueue();
+      }
+    }
+  }
+
   /** Streams all pages of a folder's children, sending data after each page. */
   async function loadAndStream(parent: string): Promise<void> {
     const gen = ++generation;
     currentParentPath = parent;
     allAssets = [];
+    let isLoading = true;
     let pageToken: string | undefined;
     do {
       const t = await authService.getToken();
@@ -128,9 +179,17 @@ export async function openAssetsPanel(
       if (gen !== generation) {
         return; // superseded by a newer navigation
       }
-      allAssets.push(...(response.assets || []));
+      const assets = response.assets || [];
+      allAssets.push(...assets);
       pageToken = response.nextPageToken;
-      sendData(!!(pageToken && allAssets.length < MAX_ASSETS));
+      isLoading = !!(pageToken && allAssets.length < MAX_ASSETS);
+      sendData(isLoading);
+      metadataQueue.push(
+        ...assets
+          .filter((asset) => asset.properties === undefined)
+          .map((asset) => ({ asset, token: t, gen, parent, isLoading: () => isLoading })),
+      );
+      void processMetadataQueue();
     } while (pageToken && allAssets.length < MAX_ASSETS);
   }
 
@@ -527,7 +586,10 @@ export async function openAssetsPanel(
 
 function getHtml(savedPrefs: AssetPrefs, webview: vscode.Webview, parent: string): string {
   const nonce = getNonce();
-  const initData = JSON.stringify({ ...savedPrefs, restoreState: { parent } }).replace(/</g, '\\u003c');
+  const initData = JSON.stringify({ ...savedPrefs, restoreState: { parent } }).replace(
+    /</g,
+    '\\u003c',
+  );
   return `<!DOCTYPE html>
 <html lang="en">
   <head>

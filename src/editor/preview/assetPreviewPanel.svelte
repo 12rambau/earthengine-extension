@@ -2,8 +2,9 @@
 <script>
   import { vscode, getInitData } from '../../shared/vscode.ts';
   import AssetSharingEditor from './components/AssetSharingEditor.svelte';
+  import AssetQualityTags from './components/AssetQualityTags.svelte';
 
-  const { title, assetType, updated, size, propertiesTable, detailsTitle, detailsTable, sample } = getInitData();
+  const { title, assetType, description, updated, size, propertiesTable, detailsTitle, detailsTable, sample } = getInitData();
   let activeTab = $state(detailsTitle ? 'details' : 'properties');
   let editing = $state(false);
   let saving = $state(false);
@@ -49,6 +50,7 @@
 
 <header><h1>{title}</h1><div class="title-actions"><button type="button" disabled={editing || saving || reloading} onclick={reload}>Reload</button><button type="button" aria-pressed={editing} disabled={saving || reloading} onclick={toggleEdit}>{saving ? 'Saving…' : 'Edit'}</button></div></header>
 <span class="badge">{assetType}</span>
+<AssetQualityTags {description} />
 <div class="meta">
   <div class="meta-item"><strong>Last Updated</strong>{updated}</div>
   <div class="meta-item"><strong>Size</strong>{size}</div>
