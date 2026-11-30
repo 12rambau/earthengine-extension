@@ -37,6 +37,7 @@ updating and adding unnecessary tabs to the workspace.
 The practical use case for separate maps is also limited: when working with different
 scripts, VS Code's split editors let you view and edit them side by side while sending
 their layers to the same map. A shared map keeps the workflow simple and avoids
-confusion over which script owns the map. Separate maps would also need separate,
-consistent Earth Engine initialization and project context; managing that independently
-for every script and map would add complexity and risk mismatches.
+confusion over which script owns the map. Scripts initialize Earth Engine, and the
+extension uses a singleton EE session, so separate map panels could share that
+session. Different scripts may use different projects, making project-context
+mismatches a possible design concern rather than a requirement for separate maps.
