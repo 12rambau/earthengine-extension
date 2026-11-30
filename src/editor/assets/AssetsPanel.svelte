@@ -7,7 +7,9 @@
   import { createDataTable } from '../components/dataTable.svelte.ts';
   import NewAssetDialog from './NewAssetDialog.svelte';
   import CollectionDialog from './CollectionDialog.svelte';
+  import AssetQualityTags from '../preview/components/AssetQualityTags.svelte';
 
+  const TAG_OPTIONS = ['No description', 'No tag'];
   const saved = getInitData();
 
   const ALL_COLS = [
@@ -43,6 +45,14 @@
       sortable: true,
       filter: { kind: 'text' },
       accessor: (a) => a.assetId,
+    },
+    {
+      key: 'tag',
+      label: 'Tag',
+      required: true,
+      sortable: true,
+      filter: { kind: 'enum', options: TAG_OPTIONS },
+      accessor: (a) => (a.description.trim() ? 'No tag' : 'No description'),
     },
     { key: 'actions', label: 'Actions', required: true },
   ];
@@ -488,6 +498,9 @@
     {/if}
     {#if visible.has('type')}<td>{formatType(a.type)}</td>{/if}
     {#if visible.has('assetId')}<td class="id-cell" title={a.assetId}>{a.assetId}</td>{/if}
+    {#if visible.has('tag')}
+      <td><AssetQualityTags description={a.description} /></td>
+    {/if}
     {#if visible.has('actions')}
       <td class="actions-cell">
         <span class="action-dots">

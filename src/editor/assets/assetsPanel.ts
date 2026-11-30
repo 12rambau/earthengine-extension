@@ -66,16 +66,18 @@ export async function openAssetsPanel(
   }
 
   const profile = authService.currentProfile!;
-  const panel = restoredPanel ?? vscode.window.createWebviewPanel(
-    'earthengine.assetsPanel',
-    'Asset Manager',
-    vscode.ViewColumn.One,
-    {
-      enableScripts: true,
-      retainContextWhenHidden: true,
-      localResourceRoots: [],
-    },
-  );
+  const panel =
+    restoredPanel ??
+    vscode.window.createWebviewPanel(
+      'earthengine.assetsPanel',
+      'Asset Manager',
+      vscode.ViewColumn.One,
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [],
+      },
+    );
   if (restoredPanel) {
     panel.webview.options = { enableScripts: true, localResourceRoots: [] };
   }
@@ -101,6 +103,7 @@ export async function openAssetsPanel(
       name: a.name,
       shortName: a.name.split('/').pop() || a.name,
       type: a.type,
+      description: String(a.properties?.['description'] ?? ''),
       isContainer: CONTAINER_TYPES.has(a.type),
       assetId: a.name,
     }));
@@ -527,7 +530,10 @@ export async function openAssetsPanel(
 
 function getHtml(savedPrefs: AssetPrefs, webview: vscode.Webview, parent: string): string {
   const nonce = getNonce();
-  const initData = JSON.stringify({ ...savedPrefs, restoreState: { parent } }).replace(/</g, '\\u003c');
+  const initData = JSON.stringify({ ...savedPrefs, restoreState: { parent } }).replace(
+    /</g,
+    '\\u003c',
+  );
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
