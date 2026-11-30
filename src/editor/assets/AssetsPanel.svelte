@@ -9,7 +9,7 @@
   import CollectionDialog from './CollectionDialog.svelte';
   import AssetQualityTags from '../preview/components/AssetQualityTags.svelte';
 
-  const TAG_OPTIONS = ['Empty', 'No description', 'No tag'];
+  const TAG_OPTIONS = ['Empty', 'No description', 'No tag', 'Public'];
   const saved = getInitData();
 
   const ALL_COLS = [
@@ -52,17 +52,12 @@
       required: true,
       sortable: true,
       filter: { kind: 'enum', options: TAG_OPTIONS },
-      accessor: (a) =>
-        a.isEmpty
-          ? 'Empty'
-          : typeof a.description === 'string'
-            ? (a.description.trim() ? 'No tag' : 'No description')
-            : undefined,
-      filterAccessor: (a) => [
+      accessor: (a) => [
         ...(a.isEmpty ? ['Empty'] : []),
         ...(typeof a.description === 'string'
           ? [a.description.trim() ? 'No tag' : 'No description']
           : []),
+        ...(a.publicShared ? ['Public'] : []),
       ],
     },
     { key: 'actions', label: 'Actions', required: true },
@@ -511,8 +506,12 @@
     {#if visible.has('assetId')}<td class="id-cell" title={a.assetId}>{a.assetId}</td>{/if}
     {#if visible.has('tag')}
       <td>
-        {#if typeof a.description === 'string' || a.isEmpty === true}
-          <AssetQualityTags description={a.description} empty={a.isEmpty} />
+        {#if typeof a.description === 'string' || a.publicShared || a.isEmpty === true}
+          <AssetQualityTags
+            description={a.description}
+            publicShared={a.publicShared}
+            empty={a.isEmpty}
+          />
         {/if}
       </td>
     {/if}

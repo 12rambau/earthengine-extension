@@ -6,7 +6,7 @@
 // VALUES AND FILTERS
 // ==================================================================
 /** A raw value that a table column can compare, sort, or filter. */
-export type TableValue = string | number | Date | null | undefined;
+export type TableValue = string | string[] | number | Date | null | undefined;
 
 /** The supported direction for a column sort. */
 export type TableSortDirection = 1 | -1;
@@ -79,7 +79,6 @@ export interface TableColumn<Row> {
   sortable?: boolean;
   filter?: TableFilterDefinition;
   accessor?: (row: Row) => TableValue;
-  filterAccessor?: (row: Row) => readonly string[];
   compare?: (left: Row, right: Row, direction: TableSortDirection) => number;
 }
 

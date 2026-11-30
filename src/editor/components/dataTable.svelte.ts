@@ -282,9 +282,6 @@ function matchesFilters<Row>(
 ): boolean {
   return Object.entries(filters).every(([key, filter]) => {
     const column = columns.find((candidate) => candidate.key === key);
-    if (filter.kind === 'enum' && column?.filterAccessor) {
-      return filter.values.some((value) => column.filterAccessor!(row).includes(value));
-    }
     return !!column?.accessor && matchesFilter(column.accessor(row), filter);
   });
 }
@@ -296,7 +293,9 @@ function matchesFilter(value: TableValue, filter: TableFilterValue): boolean {
       .includes(filter.query.toLocaleLowerCase());
   }
   if (filter.kind === 'enum') {
-    return filter.values.includes(String(value ?? ''));
+    return Array.isArray(value)
+      ? filter.values.some((selected) => value.includes(selected))
+      : filter.values.includes(String(value ?? ''));
   }
   if (filter.kind === 'duration') {
     const compared = typeof value === 'number' ? value : Number(value);
