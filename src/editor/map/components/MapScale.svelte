@@ -20,7 +20,7 @@
   // ----------------------------------------------------------------
 
   let scaleData = $derived.by(() => {
-    if (!active || !entry?.visible || !entry.visParams) {
+    if (!entry?.visible || !entry.visParams) {
       return null;
     }
     const vp = entry.visParams;
@@ -503,6 +503,7 @@
     }
     .scale-gradient-wrap {
       flex: 1;
+      min-width: 0;
       height: 12px;
       position: relative;
       border-radius: var(--vscee-radius-sm);
@@ -517,8 +518,11 @@
     .scale-max {
       font-size: var(--vscee-font-compact-xxs);
       color: var(--vscee-color-muted);
-      flex-shrink: 0;
+      flex: 0 0 70px;
       width: 70px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }

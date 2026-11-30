@@ -41,7 +41,6 @@
   let drawMode = $state(null);
   let inspectorActive = $state(false);
   let selectedScaleLayers = $state([]);
-  let scalesVisible = $state(true);
   let scaleLayersByMap = $derived.by(() =>
     Object.fromEntries(
       mapLayout.mapIds.map((id, index) => [
@@ -388,7 +387,6 @@
     if (!selected) {
       selectedScaleLayers = [...selectedScaleLayers, layerIndex];
       setLayerVisibility(layerIndex, true);
-      scalesVisible = true;
     }
   }
 
@@ -796,7 +794,7 @@
           map={paneMaps[id]}
           paneId={id}
           entry={overlays.find((entry) => entry.layerIndex === scaleLayersByMap[id])}
-          active={scalesVisible && hoveredPaneId === id}
+          active={hoveredPaneId === id}
         />
       </MapPane>
     {/snippet}
@@ -895,22 +893,12 @@
         mapIds={mapLayout.mapIds}
         bind:active={inspectorActive}
         onactive={(paneId) => (activePaneId = paneId)}
-        cursor={drawMode || (scalesVisible && scaleLayersByMap[activePaneId] !== undefined)
+        cursor={drawMode || scaleLayersByMap[activePaneId] !== undefined
           ? 'crosshair'
           : ''}
       />
     {/snippet}
   </MapMenu>
-  <MapButton
-    active={scalesVisible && selectedScaleLayers.length > 0}
-    title={scalesVisible ? 'Hide colorbars and mouse values' : 'Show colorbars and mouse values'}
-    aria-label="Toggle colorbars and mouse values"
-    aria-pressed={scalesVisible}
-    disabled={selectedScaleLayers.length === 0}
-    onclick={() => (scalesVisible = !scalesVisible)}
-  >
-    <i class="codicon codicon-symbol-ruler" aria-hidden="true"></i>
-  </MapButton>
   <MapButton
     active={mapNumbersVisible}
     title="Reveal map numbers"
