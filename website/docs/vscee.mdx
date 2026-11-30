@@ -109,11 +109,22 @@ exposes the same modes and parameters.
 Use `map_id` to send a layer to a particular pane in a multi-map layout. Map IDs are
 integers from 1 to 8; the destination must be present in the current layout. New layers
 without `map_id` go to Map 1, and an invalid or unavailable ID also falls back to Map 1.
-When replacing an existing layer, omitting `map_id` keeps it in its current pane.
+When replacing an existing layer, omitting `map_id` keeps it in its current pane. Use
+the number shown in the layout dialog (for example, **Map 2** means `map_id=2`). See
+[Grid](./editors/interactive-map#grid) and
+[Stack](./editors/interactive-map#stack) in the Interactive Map guide for how to create
+and arrange map panes.
 
 ```python
-Map.addLayer(image, {"bands": ["B4", "B3", "B2"], "min": 0, "max": 3000}, "RGB", map_id=2)
+Map.addLayer(
+    image,
+    {"bands": ["B4", "B3", "B2"], "min": 0, "max": 3000},
+    "RGB",
+    map_id=2,
+)
 ```
+
+{/* Screenshot placeholder: adding a layer to a selected map */}
 
 :::danger
 

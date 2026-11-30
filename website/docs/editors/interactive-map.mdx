@@ -20,16 +20,40 @@ tile layers or update the viewport.
 
 ## Multi-map layouts
 
-Select **Configure map layout** in the upper-right corner to create up to eight maps.
-Choose a **Grid** layout for adjacent map panes or **Stack** to overlay the maps, then
-arrange them by dragging a map onto another pane or selecting a map and choosing a split
-position. Drag the dividers to resize the panes; keyboard arrow keys also adjust a
-focused divider.
+Select **Configure map layout** in the upper-right corner to open the layout dialog.
+Choose how many maps to show (up to eight), then select **Grid** or **Stack**. The
+dialog previews the layout. To reorganize it, drag a map title onto another map and
+choose which side to split, or select a map title and then choose a split position.
+Drag a divider to resize its panes; focus a divider and use the arrow keys to adjust it
+with the keyboard. In the preview, drag a layer to another map, or select the layer and
+use the add button in the destination map. Select **Apply** to update the map.
 
-Each map has its own layer group. Assign layers in the layout dialog, or open **Manage
-layers** and drag a layer between the groups labeled **Map 1**, **Map 2**, and so on.
-The map navigation is synchronized, so panning or zooming one pane updates the others.
-The **Pixel inspector** reports layers belonging to the pane you click.
+### Grid
+
+**Grid** displays maps in separate adjacent panes. Resize and arrange the panes to
+compare different layers or visualizations side by side. Map navigation is synchronized:
+panning or zooming in one pane updates the others.
+
+{/* Screenshot placeholder: Grid layout */}
+
+### Stack
+
+**Stack** overlays the maps in the same viewport and clips each map to its region in the
+layout. This keeps the maps aligned while showing different layers in each region.
+Navigation remains synchronized across the maps.
+
+{/* Screenshot placeholder: Stack layout */}
+
+### Layers and inspection
+
+Each layer belongs to one map. The layout dialog lets you assign layers while arranging
+the panes. **Manage layers** also groups layers under **Map 1**, **Map 2**, and so on;
+drag a layer between groups or use the left and right arrow keys on its drag handle to
+move it to another map. Within a group, reorder layers by dragging or using the up and
+down arrow keys. Visibility and opacity controls apply to that layer.
+
+The **Pixel inspector** reports the layers assigned to the map pane you click. This
+works in both Grid and Stack layouts.
 
 For a complete example of custom map colors, see
 [Customizing map basemaps](../custom-map-basemaps).
