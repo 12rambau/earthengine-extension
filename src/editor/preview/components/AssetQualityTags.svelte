@@ -6,14 +6,27 @@
     publicShared = false,
     empty = false,
   } = $props();
+  let loading = $state(true);
+
+  window.addEventListener('message', (event) => {
+    if (event.data.type === 'sharingLoaded' || event.data.type === 'sharingError') {
+      loading = false;
+    } else if (event.data.type === 'sharingSaved') {
+      loading = true;
+    }
+  });
 </script>
 
 {#if
   (typeof description === 'string' && !description.trim()) ||
   isGcpBacked ||
   publicShared ||
-  empty}
+  empty ||
+  loading}
   <ul class="quality-tags" aria-label="Asset quality tags">
+    {#if loading}
+      <li class="loading" role="status">Checking access…</li>
+    {/if}
     {#if typeof description === 'string' && !description.trim()}
       <li title="This asset has no description.">No description</li>
     {/if}
@@ -44,6 +57,11 @@
       padding: var(--vscee-space-xxs) var(--vscee-space-md);
       border-radius: var(--vscee-radius-xl);
       font-size: var(--vscee-font-xs);
+    }
+
+    .loading {
+      background: none;
+      color: var(--vscode-descriptionForeground);
     }
   }
 </style>
