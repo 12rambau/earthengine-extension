@@ -61,7 +61,7 @@
 
 <header><h1>{title}</h1><div class="title-actions"><button type="button" disabled={editing || saving || reloading} onclick={reload}>Reload</button><button type="button" aria-pressed={editing} disabled={saving || reloading} onclick={toggleEdit}>{saving ? 'Saving…' : 'Edit'}</button></div></header>
 <span class="badge">{assetType}</span>
-<AssetQualityTags {description} {isGcpBacked} />
+<AssetQualityTags description={assetType === 'FOLDER' ? null : description} {isGcpBacked} />
 <div class="meta">
   <div class="meta-item"><strong>Last Updated</strong>{updated}</div>
   <div class="meta-item"><strong>Size</strong>{size}</div>

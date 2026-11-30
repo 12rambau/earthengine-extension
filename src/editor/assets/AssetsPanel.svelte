@@ -55,10 +55,10 @@
       accessor: (a) => [
         ...(a.isEmpty ? ['Empty'] : []),
         ...(a.isGcpBacked ? ['GCP-backed'] : []),
-        ...(typeof a.description === 'string'
+        ...(a.type !== 'FOLDER' && typeof a.description === 'string'
           ? [a.description.trim() ? 'No tag' : 'No description']
           : []),
-        ...(a.publicShared ? ['Public'] : []),
+        ...(a.type !== 'FOLDER' && a.publicShared ? ['Public'] : []),
       ],
     },
     { key: 'actions', label: 'Actions', required: true },
@@ -508,14 +508,14 @@
     {#if visible.has('tag')}
       <td>
         {#if
-          typeof a.description === 'string' ||
-          a.publicShared ||
+          (a.type !== 'FOLDER' && typeof a.description === 'string') ||
+          (a.type !== 'FOLDER' && a.publicShared) ||
           a.isEmpty === true ||
           a.isGcpBacked}
           <AssetQualityTags
-            description={a.description}
+            description={a.type === 'FOLDER' ? null : a.description}
             isGcpBacked={a.isGcpBacked}
-            publicShared={a.publicShared}
+            publicShared={a.type !== 'FOLDER' && a.publicShared}
             empty={a.isEmpty}
           />
         {/if}
