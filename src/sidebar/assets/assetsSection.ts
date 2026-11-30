@@ -19,7 +19,10 @@ import {
   ensureFolder,
   moveAsset,
 } from './eeApiClient.js';
-import { openAssetPreview, registerPreviewSerializers } from '../../editor/preview/assetPreviewPanel.js';
+import {
+  openAssetPreview,
+  registerPreviewSerializers,
+} from '../../editor/preview/assetPreviewPanel.js';
 import { openAssetsPanel } from '../../editor/assets/assetsPanel.js';
 import {
   purgeStagingPrefix,
@@ -496,29 +499,68 @@ export class AssetsSection extends SidebarSection {
         }
 
         let completed = 0;
+        let attempted = 0;
+        let cancelled = false;
         const failures: string[] = [];
-        for (const [index, name] of names.entries()) {
-          try {
-            if (action === 'delete') {
-              await this.deleteAssetAt(name);
-            } else if (action === 'move') {
-              await this.moveAssetTo(name, targets[index].destination);
-            } else {
-              await this.copyAssetTo(name, targets[index].destination);
+        if (action === 'delete') {
+          await vscode.window.withProgress(
+            {
+              location: vscode.ProgressLocation.Notification,
+              title: `Deleting ${names.length} assets`,
+              cancellable: true,
+            },
+            async (progress, cancellationToken) => {
+              for (const name of names) {
+                if (cancellationToken.isCancellationRequested) {
+                  cancelled = true;
+                  break;
+                }
+                progress.report({ message: `Deleting ${name}` });
+                try {
+                  const normalizedName = this.normalizeAssetPath(name);
+                  await deleteAsset(normalizedName, accessToken, (assetName) =>
+                    progress.report({ message: assetName }),
+                  );
+                  completed++;
+                } catch (err) {
+                  failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+                }
+                attempted++;
+                progress.report({
+                  message: `Processed ${attempted}/${names.length} assets`,
+                  increment: 100 / names.length,
+                });
+              }
+            },
+          );
+          this.provider.refresh();
+        } else {
+          for (const [index, name] of names.entries()) {
+            try {
+              if (action === 'move') {
+                await this.moveAssetTo(name, targets[index].destination);
+              } else {
+                await this.copyAssetTo(name, targets[index].destination);
+              }
+              completed++;
+            } catch (err) {
+              failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
             }
-            completed++;
-          } catch (err) {
-            failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
           }
+          attempted = names.length;
         }
         if (failures.length) {
           const summary = failures.slice(0, 3).join('; ');
           vscode.window.showWarningMessage(
-            `${completed} of ${names.length} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}. Failed: ${summary}${failures.length > 3 ? ` (and ${failures.length - 3} more)` : ''}`,
+            `${completed} of ${names.length} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}.${attempted < names.length ? ` ${names.length - attempted} not processed.` : ''} Failed: ${summary}${failures.length > 3 ? ` (and ${failures.length - 3} more)` : ''}`,
+          );
+        } else if (cancelled) {
+          vscode.window.showInformationMessage(
+            `Stopped after deleting ${completed} of ${names.length} assets. ${names.length - attempted} not processed.`,
           );
         } else {
           vscode.window.showInformationMessage(
-            `${names.length} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}.`,
+            `${completed} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}.`,
           );
         }
         return completed > 0;
