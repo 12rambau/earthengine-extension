@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.16.0](https://github.com/12rambau/earthengine-extension/compare/v0.15.0...v0.16.0) (2026-11-30)
+
+### Features
+
+- add copy snippet functionality and update map action for datasets ([44e4901](https://github.com/12rambau/earthengine-extension/commit/44e49010e8c44aed839f20d14ddc32f59a28fe0a))
+- add reload controls to asset previews ([0096afc](https://github.com/12rambau/earthengine-extension/commit/0096afc10cfd18cb8314f9b86675427124542465))
+- add reverse color palette option for continuous, categorical, and interval palettes ([381750b](https://github.com/12rambau/earthengine-extension/commit/381750bd13bdd339b88dacc222ee24b029f70a5c))
+- add tag column to asset table and include description in asset data ([829ce2c](https://github.com/12rambau/earthengine-extension/commit/829ce2c11c00600c1019108131904408836fbaec))
+- show missing-description quality tag in asset previews ([3074468](https://github.com/12rambau/earthengine-extension/commit/3074468314c8d770df890f78a0f9218b9a179229))
+
+### Bug Fixes
+
+- add 'Public' quality tag to asset view and update AssetQualityTags component ([f0f37bd](https://github.com/12rambau/earthengine-extension/commit/f0f37bd3607e118f1054ae8b932eb43270e6f9b6))
+- correct asset ID formatting for Earth Engine projects ([e95228d](https://github.com/12rambau/earthengine-extension/commit/e95228d9ff4f79ae48125ea1b10105d7afc1c637))
+- correct formatting of 'View on Map' command description ([047c418](https://github.com/12rambau/earthengine-extension/commit/047c418a8e1cf6b0910a5f2d84a07801e1fb46a8))
+- filter all visible asset quality tags ([b239c91](https://github.com/12rambau/earthengine-extension/commit/b239c91f40983b2bbcc2559ac2e0dba0c442a693))
+- simplify the icons so it works in github ([acfb1e2](https://github.com/12rambau/earthengine-extension/commit/acfb1e2de1506e0a9c576c7992e551e0b3de6275))
+- stream asset pages before metadata enrichment ([3f124fc](https://github.com/12rambau/earthengine-extension/commit/3f124fcddc9ba23b5de1cc2b76e6d71497f57846))
+- update asset ID format for viewing datasets on map ([aa9b002](https://github.com/12rambau/earthengine-extension/commit/aa9b00246a3a0938595f01a2e8709e05bcf0b8bd))
+- update format ([c3e1444](https://github.com/12rambau/earthengine-extension/commit/c3e144429adf1cd62f548c03fb21a4ec2c595e0d))
+
 ## [0.15.0](https://github.com/12rambau/earthengine-extension/compare/v0.14.1...v0.15.0) (2026-11-16)
 
 ### Features
