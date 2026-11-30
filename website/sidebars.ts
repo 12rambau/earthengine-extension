@@ -4,6 +4,7 @@ const sidebars: SidebarsConfig = {
   docsSidebar: [
     'getting-started',
     'overview',
+    'project-decisions',
     {
       type: 'category',
       label: 'Sidebar sections',
