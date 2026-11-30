@@ -9,6 +9,7 @@ import {
   EEAsset,
   getAsset,
   getAssetIamPolicy,
+  hasGcpUri,
   mergeAssetIamPolicies,
   moveAsset,
   saveAssetSharing,
@@ -67,6 +68,7 @@ export function previewMetadata(asset: EEAsset) {
     title: asset.id || asset.name.split('/').pop() || 'Asset',
     assetId: asset.name,
     name: asset.name.split('/').pop() || '',
+    isGcpBacked: hasGcpUri(asset),
     startTime: asset.startTime ?? '',
     endTime: asset.endTime ?? '',
     startDate: asset.startTime

@@ -9,6 +9,7 @@ import {
   AssetSharingChanges,
   EEAsset,
   getAsset,
+  hasGcpUri,
   saveAssetSharing,
 } from '../../sidebar/assets/eeApiClient.js';
 import { codiconsCss, designTokens, renderPropertiesTable } from '../../shared/index.js';
@@ -121,6 +122,7 @@ function openGenericPreview(
     title: asset.id || asset.name,
     assetType: asset.type,
     description: String(asset.properties?.['description'] ?? ''),
+    isGcpBacked: hasGcpUri(asset),
     updated: asset.updateTime
       ? dayjs.utc(asset.updateTime).format('YYYY-MM-DD HH:mm:ss [UTC]')
       : 'N/A',

@@ -12,7 +12,7 @@
 
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { getAsset, listAssets, EEAsset } from '../../sidebar/assets/eeApiClient.js';
+import { getAsset, hasGcpUri, listAssets, EEAsset } from '../../sidebar/assets/eeApiClient.js';
 import { AuthService } from '../../auth/index.js';
 import { openAssetPreview } from '../preview/assetPreviewPanel.js';
 import { listBuckets } from '../../shared/gcsClient.js';
@@ -108,6 +108,7 @@ export async function openAssetsPanel(
       type: a.type,
       description:
         a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
+      isGcpBacked: hasGcpUri(a),
       isContainer: CONTAINER_TYPES.has(a.type),
       assetId: a.name,
     }));
@@ -148,6 +149,9 @@ export async function openAssetsPanel(
                 return;
               }
               asset.properties = metadata.properties ?? {};
+              if (metadata.gcp_uri !== undefined) {
+                asset.gcp_uri = metadata.gcp_uri;
+              }
               sendData(isLoading());
             } catch {
               // Unavailable metadata must remain unknown, not a confirmed empty description.

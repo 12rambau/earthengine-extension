@@ -1,11 +1,16 @@
 <!-- AssetQualityTags: quality indicators for the displayed asset -->
 <script>
-  let { description = '' } = $props();
+  let { description = '', isGcpBacked = false } = $props();
 </script>
 
-{#if !description.trim()}
+{#if (description !== null && !description.trim()) || isGcpBacked}
   <ul class="quality-tags" aria-label="Asset quality tags">
-    <li title="This asset has no description.">No description</li>
+    {#if description !== null && !description.trim()}
+      <li title="This asset has no description.">No description</li>
+    {/if}
+    {#if isGcpBacked}
+      <li title="This asset is backed by a Google Cloud Storage file.">GCP-backed</li>
+    {/if}
   </ul>
 {/if}
 
