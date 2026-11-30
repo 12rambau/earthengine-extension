@@ -4,20 +4,20 @@ sidebar_position: 3
 
 # Project decisions
 
-This page records the opinionated choices that shape Earth Engine for VS Code. The
-first is to focus Earth Engine scripting support and examples on Python rather than
-trying to cover both client libraries.
+This page records the opinionated choices that shape Earth Engine for VS Code. The first
+is to focus Earth Engine scripting support and examples on Python rather than trying to
+cover both client libraries.
 
 ## Python is the scripting focus
 
 Earth Engine for VS Code is aimed at scientific scripting. Python is a natural fit for
 that work: it is widely used across science and geospatial analysis, and it connects
 Earth Engine to the broader geospatial ecosystem. JavaScript is primarily associated
-with web application development; in Earth Engine, its scientific scripting workflow
-is closely tied to the Code Editor. That tight coupling has made it harder for the
-Earth Engine community to connect with the wider geospatial ecosystem. Running
-JavaScript scripts outside the Code Editor typically also means managing a Node.js
-runtime, while Python environments and tooling are already well supported across IDEs.
+with web application development; in Earth Engine, its scientific scripting workflow is
+closely tied to the Code Editor. That tight coupling has made it harder for the Earth
+Engine community to connect with the wider geospatial ecosystem. Running JavaScript
+scripts outside the Code Editor typically also means managing a Node.js runtime, while
+Python environments and tooling are already well supported across IDEs.
 
 AI coding assistants also work well with Python, reinforcing it as the most useful
 language for the extension's target workflows rather than splitting effort across two
@@ -38,6 +38,6 @@ The practical use case for separate maps is also limited: when working with diff
 scripts, VS Code's split editors let you view and edit them side by side while sending
 their layers to the same map. A shared map keeps the workflow simple and avoids
 confusion over which script owns the map. Scripts initialize Earth Engine, and the
-extension uses a singleton EE session, so separate map panels could share that
-session. Different scripts may use different projects, making project-context
-mismatches a possible design concern rather than a requirement for separate maps.
+extension uses a singleton EE session, so separate map panels could share that session.
+Different scripts may use different projects, making project-context mismatches a
+possible design concern rather than a requirement for separate maps.
