@@ -99,6 +99,7 @@ export async function openAssetsPanel(
       : rootPath;
   let currentParentPath = initialParent;
   let allAssets: EEAsset[] = [];
+  const emptyContainers = new Map<string, boolean>();
   const publicSharingByAsset = new Map<string, boolean>();
   let collectionImages: CollectionRaster[] = [];
   let collectionSource: 'zarr' | 'cogs' | 'vrt' | undefined;
@@ -116,6 +117,7 @@ export async function openAssetsPanel(
         a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
       publicShared: publicSharingByAsset.get(a.name),
       isContainer: CONTAINER_TYPES.has(a.type),
+      isEmpty: emptyContainers.get(a.name),
       assetId: a.name,
     }));
     panel.webview.postMessage({
@@ -162,6 +164,18 @@ export async function openAssetsPanel(
                       })
                       .catch(() => undefined)
                   : Promise.resolve();
+              const emptyContainerRequest =
+                CONTAINER_TYPES.has(asset.type) && !emptyContainers.has(asset.name)
+                  ? listAssets(asset.name, token, 1)
+                      .then((children) => {
+                        if (gen !== generation || currentParentPath !== parent) {
+                          return;
+                        }
+                        emptyContainers.set(asset.name, !children.assets?.length);
+                        sendData(isLoading());
+                      })
+                      .catch(() => undefined)
+                  : Promise.resolve();
               const sharingRequest = getAssetIamPolicy(asset.name, token)
                 .then((policy) => {
                   if (gen !== generation || currentParentPath !== parent) {
@@ -179,9 +193,9 @@ export async function openAssetsPanel(
                   sendData(isLoading());
                 })
                 .catch(() => undefined);
-              await Promise.all([metadataRequest, sharingRequest]);
+              await Promise.all([metadataRequest, emptyContainerRequest, sharingRequest]);
             } catch {
-              // Unavailable metadata and sharing settings must remain unknown.
+              // Unavailable metadata, child listings, and sharing settings remain unknown.
             }
           }),
         );
@@ -199,6 +213,7 @@ export async function openAssetsPanel(
     const gen = ++generation;
     currentParentPath = parent;
     allAssets = [];
+    emptyContainers.clear();
     publicSharingByAsset.clear();
     let isLoading = true;
     let pageToken: string | undefined;
