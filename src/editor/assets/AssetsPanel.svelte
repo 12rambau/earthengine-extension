@@ -52,7 +52,10 @@
       required: true,
       sortable: true,
       filter: { kind: 'enum', options: TAG_OPTIONS },
-      accessor: (a) => (a.description.trim() ? 'No tag' : 'No description'),
+      accessor: (a) =>
+        typeof a.description === 'string'
+          ? (a.description.trim() ? 'No tag' : 'No description')
+          : undefined,
     },
     { key: 'actions', label: 'Actions', required: true },
   ];
@@ -499,7 +502,11 @@
     {#if visible.has('type')}<td>{formatType(a.type)}</td>{/if}
     {#if visible.has('assetId')}<td class="id-cell" title={a.assetId}>{a.assetId}</td>{/if}
     {#if visible.has('tag')}
-      <td><AssetQualityTags description={a.description} /></td>
+      <td>
+        {#if typeof a.description === 'string'}
+          <AssetQualityTags description={a.description} />
+        {/if}
+      </td>
     {/if}
     {#if visible.has('actions')}
       <td class="actions-cell">

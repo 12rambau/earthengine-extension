@@ -34,6 +34,9 @@ const MAX_ASSETS = 10_000;
 /** Number of assets fetched per API request while streaming. */
 const API_PAGE_SIZE = 200;
 
+/** Maximum number of concurrent asset metadata requests. */
+const METADATA_BATCH_SIZE = 10;
+
 const PREFS_KEY = 'earthengine.assets.prefs';
 const LAST_BUCKET_KEY = 'earthengine.assets.staging.lastBucket';
 
@@ -103,7 +106,8 @@ export async function openAssetsPanel(
       name: a.name,
       shortName: a.name.split('/').pop() || a.name,
       type: a.type,
-      description: String(a.properties?.['description'] ?? ''),
+      description:
+        a.properties === undefined ? undefined : String(a.properties['description'] ?? ''),
       isContainer: CONTAINER_TYPES.has(a.type),
       assetId: a.name,
     }));
@@ -131,7 +135,26 @@ export async function openAssetsPanel(
       if (gen !== generation) {
         return; // superseded by a newer navigation
       }
-      allAssets.push(...(response.assets || []));
+      const assets = response.assets || [];
+      for (let i = 0; i < assets.length; i += METADATA_BATCH_SIZE) {
+        await Promise.all(
+          assets.slice(i, i + METADATA_BATCH_SIZE).map(async (asset) => {
+            if (asset.properties !== undefined) {
+              return;
+            }
+            try {
+              const metadata = await getAsset(asset.name, t);
+              asset.properties = metadata.properties ?? {};
+            } catch {
+              // Unavailable metadata must remain unknown, not a confirmed empty description.
+            }
+          }),
+        );
+        if (gen !== generation) {
+          return;
+        }
+      }
+      allAssets.push(...assets);
       pageToken = response.nextPageToken;
       sendData(!!(pageToken && allAssets.length < MAX_ASSETS));
     } while (pageToken && allAssets.length < MAX_ASSETS);
