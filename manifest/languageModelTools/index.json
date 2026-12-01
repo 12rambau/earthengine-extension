@@ -1,0 +1,13 @@
+[
+  "earthengine_runCommand.json",
+  "earthengine_addMapLayer.json",
+  "earthengine_setMapView.json",
+  "earthengine_listMapLayers.json",
+  "earthengine_removeMapLayer.json",
+  "earthengine_deleteAsset.json",
+  "earthengine_moveAsset.json",
+  "earthengine_copyAsset.json",
+  "earthengine_listTasks.json",
+  "earthengine_cancelTask.json",
+  "earthengine_getPythonSetup.json"
+]

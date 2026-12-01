@@ -1,0 +1,21 @@
+{
+  "activitybar": [
+    {
+      "id": "earthengine",
+      "title": "Earth Engine",
+      "icon": "resources/earthengine.svg"
+    }
+  ],
+  "panel": [
+    {
+      "id": "earthengine-panel-export",
+      "title": "EE Export",
+      "icon": "resources/earthengine.svg"
+    },
+    {
+      "id": "earthengine-panel-import",
+      "title": "EE Import",
+      "icon": "resources/earthengine.svg"
+    }
+  ]
+}

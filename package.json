@@ -341,6 +341,12 @@
         "icon": "$(open-preview)"
       },
       {
+        "command": "earthengine.openCommunityDatasetPanel",
+        "title": "Open Details",
+        "icon": "$(open-preview)",
+        "category": "Earth Engine"
+      },
+      {
         "command": "earthengine.openMap",
         "title": "Open Map View",
         "icon": "$(map)"
@@ -369,12 +375,6 @@
         "command": "earthengine.map.demoFeatureCollection",
         "title": "Earth Engine: Demo FeatureCollection",
         "icon": "$(beaker)"
-      },
-      {
-        "command": "earthengine.openCommunityDatasetPanel",
-        "title": "Open Details",
-        "icon": "$(open-preview)",
-        "category": "Earth Engine"
       }
     ],
     "languageModelTools": [
@@ -920,6 +920,9 @@
     }
   },
   "scripts": {
+    "manifest:generate": "node scripts/generateManifest.js",
+    "manifest:check": "node scripts/generateManifest.js --check",
+    "manifest:watch": "node scripts/generateManifest.js --watch",
     "vscode:prepublish": "npm run package",
     "compile": "npm run check-types && npm run lint && node esbuild.js",
     "file": "node generateFiles.js",
@@ -934,6 +937,7 @@
     "format-mdx": "prettier --write \"**/*.mdx\"",
     "lint": "eslint src",
     "test": "vscode-test",
+    "prerelease": "npm run manifest:check",
     "release": "release-it",
     "prepare": "husky"
   },

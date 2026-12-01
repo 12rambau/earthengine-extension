@@ -5,13 +5,27 @@
   "tasks": [
     {
       "label": "watch",
-      "dependsOn": ["npm: watch:tsc", "npm: watch:esbuild"],
+      "dependsOn": ["npm: manifest:generate", "watch:compilers"],
+      "dependsOrder": "sequence",
       "presentation": {
         "reveal": "never"
       },
       "group": {
         "kind": "build",
         "isDefault": true
+      }
+    },
+    {
+      "type": "npm",
+      "script": "manifest:generate",
+      "label": "npm: manifest:generate",
+      "problemMatcher": []
+    },
+    {
+      "label": "watch:compilers",
+      "dependsOn": ["npm: watch:tsc", "npm: watch:esbuild"],
+      "presentation": {
+        "reveal": "never"
       }
     },
     {

@@ -1,0 +1,35 @@
+{
+  "name": "earthengine_runCommand",
+  "toolReferenceName": "earthengineRunCommand",
+  "displayName": "Run Earth Engine Command",
+  "icon": "$(globe)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Run Earth Engine extension commands (open the map, show the night-lights, image, and feature-collection demos, create a temporary Python script, open panels, and refresh trees).",
+  "modelDescription": "Runs a command of the Earth Engine VS Code extension. Use it to open the map, render the night-lights demo, show all demo image presets, show all demo feature-collection presets, open panels, refresh trees, or create a temporary Python script. Commands: earthengine.openMap, earthengine.map.demo, earthengine.map.demoImage, earthengine.map.demoFeatureCollection, earthengine.openAssetsPanel, earthengine.openExportTasksPanel, earthengine.openImportTasksPanel, earthengine.refreshAssets, earthengine.refreshTasks, earthengine.refreshDatasets, earthengine.refreshDocs, earthengine.showAuthStatus, earthengine.newScript (creates and opens a temporary .py file for the active profile and returns its path). For Earth Engine analysis, load the earthengine-python skill and write the analysis in a Python script.",
+  "tags": ["earthengine", "map", "demo"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "command": {
+        "type": "string",
+        "enum": [
+          "earthengine.openMap",
+          "earthengine.map.demo",
+          "earthengine.map.demoImage",
+          "earthengine.map.demoFeatureCollection",
+          "earthengine.openAssetsPanel",
+          "earthengine.openExportTasksPanel",
+          "earthengine.openImportTasksPanel",
+          "earthengine.refreshAssets",
+          "earthengine.refreshTasks",
+          "earthengine.refreshDatasets",
+          "earthengine.refreshDocs",
+          "earthengine.showAuthStatus",
+          "earthengine.newScript"
+        ],
+        "description": "The command id to run."
+      }
+    },
+    "required": ["command"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "earthengine-icon": {
+    "description": "Earth Engine Icon",
+    "default": {
+      "fontPath": "resources/fonts/earthengine-icons.woff",
+      "fontCharacter": "\\F101"
+    }
+  }
+}

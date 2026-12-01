@@ -1,0 +1,14 @@
+{
+  "name": "earthengine_listMapLayers",
+  "toolReferenceName": "earthengineListMapLayers",
+  "displayName": "List Earth Engine Map Layers",
+  "icon": "$(list-unordered)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "List the layers displayed on the Earth Engine map.",
+  "modelDescription": "Lists the layers currently on the Earth Engine map with their index, name, visibility, opacity and visualization parameters. Use it before removing a layer or to know what the user is looking at.",
+  "tags": ["earthengine", "map"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {}
+  }
+}

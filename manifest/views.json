@@ -1,0 +1,44 @@
+{
+  "earthengine": [
+    {
+      "id": "earthengine.profiles",
+      "name": "Profiles"
+    },
+    {
+      "id": "earthengine.assets",
+      "name": "Assets"
+    },
+    {
+      "id": "earthengine.docs",
+      "name": "Docs"
+    },
+    {
+      "id": "earthengine.tasks.export",
+      "name": "Export Tasks"
+    },
+    {
+      "id": "earthengine.tasks.import",
+      "name": "Import Tasks"
+    },
+    {
+      "id": "earthengine.dataset",
+      "name": "Dataset"
+    }
+  ],
+  "earthengine-panel-export": [
+    {
+      "type": "webview",
+      "id": "earthengine.panelTasks.export",
+      "name": "Tasks",
+      "icon": "$(cloud-download)"
+    }
+  ],
+  "earthengine-panel-import": [
+    {
+      "type": "webview",
+      "id": "earthengine.panelTasks.import",
+      "name": "Tasks",
+      "icon": "$(cloud-upload)"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ const esbuild = require('esbuild');
 const sveltePlugin = require('esbuild-svelte');
 const path = require('path');
 const fs = require('fs');
+const { generateManifest, watchManifest } = require('./scripts/generateManifest.js');
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
@@ -220,6 +221,7 @@ const esbuildProblemMatcherPlugin = {
 };
 
 async function main() {
+  generateManifest();
   generateAssetIcons();
   copyGdalAssets();
 
@@ -245,6 +247,7 @@ async function main() {
     ],
   });
   if (watch) {
+    watchManifest();
     await ctx.watch();
   } else {
     await ctx.rebuild();

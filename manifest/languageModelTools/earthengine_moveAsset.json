@@ -1,0 +1,24 @@
+{
+  "name": "earthengine_moveAsset",
+  "toolReferenceName": "earthengineMoveAsset",
+  "displayName": "Move Earth Engine Asset",
+  "icon": "$(arrow-right)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Move or rename an Earth Engine asset (asks for confirmation).",
+  "modelDescription": "Moves or renames an asset of the user's Earth Engine project. Folders and image collections are moved recursively. The destination is the full new asset path (not the parent folder) and must not already exist nor be inside the source. Paths relative to the current project are expanded to 'projects/<project>/assets/...'.",
+  "tags": ["earthengine", "assets"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "sourcePath": {
+        "type": "string",
+        "description": "Asset to move, e.g. 'old_folder/my_image'."
+      },
+      "destinationPath": {
+        "type": "string",
+        "description": "New full asset path, e.g. 'new_folder/my_image'."
+      }
+    },
+    "required": ["sourcePath", "destinationPath"]
+  }
+}

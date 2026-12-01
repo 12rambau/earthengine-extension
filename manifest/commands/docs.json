@@ -1,0 +1,12 @@
+[
+  {
+    "command": "earthengine.refreshDocs",
+    "title": "Earth Engine: Refresh API Docs",
+    "icon": "$(refresh)"
+  },
+  {
+    "command": "earthengine.searchDocs",
+    "title": "Earth Engine: Search API Docs",
+    "icon": "$(search)"
+  }
+]

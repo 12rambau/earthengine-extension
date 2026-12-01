@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Maintenance
+
+- Maintain extension declarations in modular JSON sources, with manifest generation and checks for development builds and publishing.
+
 ## [0.16.1](https://github.com/12rambau/earthengine-extension/compare/v0.16.0...v0.16.1) (2026-11-30)
 
 ## [0.16.0](https://github.com/12rambau/earthengine-extension/compare/v0.15.0...v0.16.0) (2026-11-30)
