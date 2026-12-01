@@ -517,14 +517,18 @@ export class AssetsSection extends SidebarSection {
               }
               progress.report({ message: `${operation} ${name}` });
               try {
+                const token = await this.authService.getToken();
+                if (!token) {
+                  throw new Error('Not authenticated.');
+                }
                 const normalizedName = this.normalizeAssetPath(name);
                 const report = (assetName: string) => progress.report({ message: assetName });
                 if (action === 'delete') {
-                  await deleteAsset(normalizedName, accessToken, report);
+                  await deleteAsset(normalizedName, token, report);
                 } else {
                   const destination = this.normalizeAssetPath(targets[index].destination);
                   const transfer = action === 'move' ? moveAsset : copyAsset;
-                  await transfer(normalizedName, destination, accessToken, report);
+                  await transfer(normalizedName, destination, token, report);
                 }
                 completed++;
               } catch (err) {
