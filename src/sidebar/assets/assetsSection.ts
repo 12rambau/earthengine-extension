@@ -19,7 +19,10 @@ import {
   ensureFolder,
   moveAsset,
 } from './eeApiClient.js';
-import { openAssetPreview, registerPreviewSerializers } from '../../editor/preview/assetPreviewPanel.js';
+import {
+  openAssetPreview,
+  registerPreviewSerializers,
+} from '../../editor/preview/assetPreviewPanel.js';
 import { openAssetsPanel } from '../../editor/assets/assetsPanel.js';
 import {
   purgeStagingPrefix,
@@ -469,12 +472,12 @@ export class AssetsSection extends SidebarSection {
           const verb = action === 'move' ? 'Move' : 'Copy';
           const defaultFolder = names[0].slice(0, names[0].lastIndexOf('/'));
           const folder = await vscode.window.showInputBox({
-            prompt: `${verb} ${names.length} assets into folder (created if it does not exist)`,
+            prompt: `${verb} ${names.length} assets into a folder or image collection (missing destination created as a folder)`,
             value: defaultFolder,
             validateInput: (value) =>
               /^projects\/[^/]+\/assets(?:\/.+)?$/.test(value.trim().replace(/\/+$/, ''))
                 ? null
-                : 'Enter a full Earth Engine destination folder path',
+                : 'Enter a full Earth Engine destination folder or image collection path',
           });
           if (folder === undefined) {
             return false;
@@ -485,9 +488,9 @@ export class AssetsSection extends SidebarSection {
             await vscode.window.withProgress(
               {
                 location: vscode.ProgressLocation.Notification,
-                title: 'Preparing destination folder…',
+                title: 'Preparing destination…',
               },
-              () => ensureFolder(destinationFolder, accessToken),
+              () => ensureFolder(destinationFolder, accessToken, true),
             );
           } catch (err) {
             vscode.window.showErrorMessage((err as Error).message);
@@ -496,29 +499,62 @@ export class AssetsSection extends SidebarSection {
         }
 
         let completed = 0;
+        let attempted = 0;
+        let cancelled = false;
         const failures: string[] = [];
-        for (const [index, name] of names.entries()) {
-          try {
-            if (action === 'delete') {
-              await this.deleteAssetAt(name);
-            } else if (action === 'move') {
-              await this.moveAssetTo(name, targets[index].destination);
-            } else {
-              await this.copyAssetTo(name, targets[index].destination);
+        const operation = action === 'copy' ? 'Copying' : action === 'move' ? 'Moving' : 'Deleting';
+        await vscode.window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: `${operation} ${names.length} assets`,
+            cancellable: true,
+          },
+          async (progress, cancellationToken) => {
+            for (const [index, name] of names.entries()) {
+              if (cancellationToken.isCancellationRequested) {
+                cancelled = true;
+                break;
+              }
+              progress.report({ message: `${operation} ${name}` });
+              try {
+                const token = await this.authService.getToken();
+                if (!token) {
+                  throw new Error('Not authenticated.');
+                }
+                const normalizedName = this.normalizeAssetPath(name);
+                const report = (assetName: string) => progress.report({ message: assetName });
+                if (action === 'delete') {
+                  await deleteAsset(normalizedName, token, report);
+                } else {
+                  const destination = this.normalizeAssetPath(targets[index].destination);
+                  const transfer = action === 'move' ? moveAsset : copyAsset;
+                  await transfer(normalizedName, destination, token, report);
+                }
+                completed++;
+              } catch (err) {
+                failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+              }
+              attempted++;
+              progress.report({
+                message: `Processed ${attempted}/${names.length} assets`,
+                increment: 100 / names.length,
+              });
             }
-            completed++;
-          } catch (err) {
-            failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
-          }
-        }
+          },
+        );
+        this.provider.refresh();
         if (failures.length) {
           const summary = failures.slice(0, 3).join('; ');
           vscode.window.showWarningMessage(
-            `${completed} of ${names.length} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}. Failed: ${summary}${failures.length > 3 ? ` (and ${failures.length - 3} more)` : ''}`,
+            `${completed} of ${names.length} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}.${attempted < names.length ? ` ${names.length - attempted} not processed.` : ''} Failed: ${summary}${failures.length > 3 ? ` (and ${failures.length - 3} more)` : ''}`,
+          );
+        } else if (cancelled) {
+          vscode.window.showInformationMessage(
+            `Stopped after ${operation.toLowerCase()} ${completed} of ${names.length} assets. ${names.length - attempted} not processed.`,
           );
         } else {
           vscode.window.showInformationMessage(
-            `${names.length} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}.`,
+            `${completed} assets ${action === 'copy' ? 'copied' : action === 'move' ? 'moved' : 'deleted'}.`,
           );
         }
         return completed > 0;

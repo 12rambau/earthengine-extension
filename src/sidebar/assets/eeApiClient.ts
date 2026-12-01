@@ -660,9 +660,14 @@ export function collectionImageNames(files: readonly string[]): string[] {
 /**
  * Makes sure a folder exists at the given full path, creating it and any
  * missing ancestors. Existing folders are reused; a non-folder asset sitting
- * at that path is an error.
+ * at that path is an error unless image collections are explicitly allowed.
+ * Missing destinations and ancestors are always created as folders.
  */
-export async function ensureFolder(fullPath: string, accessToken: string): Promise<void> {
+export async function ensureFolder(
+  fullPath: string,
+  accessToken: string,
+  allowImageCollection = false,
+): Promise<void> {
   const path = fullPath.trim().replace(/\/+$/, '');
   const parts = path.split('/');
   // "projects/<project>/assets" is the implicit root; nothing to create.
@@ -679,8 +684,13 @@ export async function ensureFolder(fullPath: string, accessToken: string): Promi
     }
   }
   if (existing) {
-    if (existing.type !== 'FOLDER') {
-      throw new Error(`"${path}" already exists and is not a folder.`);
+    if (
+      existing.type !== 'FOLDER' &&
+      !(allowImageCollection && existing.type === 'IMAGE_COLLECTION')
+    ) {
+      throw new Error(
+        `"${path}" already exists and is not a folder${allowImageCollection ? ' or image collection' : ''}.`,
+      );
     }
     return;
   }
