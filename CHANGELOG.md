@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.0](https://github.com/12rambau/earthengine-extension/compare/v0.16.1...v0.17.0) (2026-12-01)
+
+### Features
+
+- enhance scale pointer functionality in MapScale component ([b8af4ea](https://github.com/12rambau/earthengine-extension/commit/b8af4ead8d7bb5557ab71ef893888416d9a9ac00))
+
+### Bug Fixes
+
+- **assets:** enhance folder creation logic to support image collections ([b13bf0f](https://github.com/12rambau/earthengine-extension/commit/b13bf0f19d8c5f9e054f80de901b322924832e60))
+- **assets:** improve progress reporting for bulk asset operations ([9d553af](https://github.com/12rambau/earthengine-extension/commit/9d553afff1fad1245c56048abcdbed9cf029141e))
+- **assets:** show bulk delete progress ([008b983](https://github.com/12rambau/earthengine-extension/commit/008b9831243e6356ff8b0d4b91147afc32592889))
+- **assets:** update authentication token handling for asset deletion and transfer operations ([71458c8](https://github.com/12rambau/earthengine-extension/commit/71458c8f127058871ce588a037ed089c44db0b51))
+- layerIndices assignment to ensure proper array handling ([f2a0add](https://github.com/12rambau/earthengine-extension/commit/f2a0add106fd64bca13f539dc95c1582659ad586))
+- split the package.json into multiple parts ([8e36ce5](https://github.com/12rambau/earthengine-extension/commit/8e36ce58a9ad38503cb893be1839eb19eef1cb96))
+
 ## [Unreleased]
 
 ### Maintenance
