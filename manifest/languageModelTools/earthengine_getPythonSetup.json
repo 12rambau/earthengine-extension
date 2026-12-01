@@ -1,0 +1,14 @@
+{
+  "name": "earthengine_getPythonSetup",
+  "toolReferenceName": "earthenginePythonSetup",
+  "displayName": "Get Earth Engine Python Setup",
+  "icon": "$(terminal)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Get the active Earth Engine project and the header to start a Python script with.",
+  "modelDescription": "Returns the active Earth Engine project (null when no profile is active) and the 'header' every Earth Engine Python script should start with: import ee, from vscee import Map, ee.Initialize(project=...). Call it before writing any Earth Engine Python script and use the header verbatim.",
+  "tags": ["earthengine", "python"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {}
+  }
+}

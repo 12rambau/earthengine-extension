@@ -14,6 +14,8 @@ The release process is automated via [`release-it`](https://github.com/release-i
 
 ### 1. Run `release-it`
 
+Before releasing, ensure any changes in `manifest/` have been generated with `npm run manifest:generate` and committed alongside `package.json`. `npm run release` runs a read-only `manifest:check` first and refuses stale output.
+
 ```bash
 npm run release
 ```
@@ -45,6 +47,10 @@ Publishing the GitHub Release triggers the `.github/workflows/release.yml` pipel
 - Publishes to Open VSX using the `OVSX_PAT` secret
 
 No manual `vsce`/`ovsx` command is needed.
+
+The release workflow checks that the tracked manifest matches `manifest/` before packaging. The existing `vscode:prepublish` hook runs the production build, which assembles the manifest again before bundling. Both development and published extensions use the same complete root `package.json`; fragment sources and their generator are excluded from the VSIX.
+
+Version remains owned by the root `package.json`. The existing release hook updates `package-lock.json`, the README badge, and the Python package version. Extension-declaration changes alone require no lockfile update, and the manifest generator never writes the lockfile.
 
 ---
 

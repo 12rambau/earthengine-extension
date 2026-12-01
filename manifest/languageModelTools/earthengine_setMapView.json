@@ -1,0 +1,32 @@
+{
+  "name": "earthengine_setMapView",
+  "toolReferenceName": "earthengineSetMapView",
+  "displayName": "Set Earth Engine Map View",
+  "icon": "$(location)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Center the Earth Engine map on a location.",
+  "modelDescription": "Centers the interactive Earth Engine map on a latitude/longitude at a given zoom level (opens the map if needed). Zoom ranges from 0 (whole world) to 24; about 3 for a continent, 5-6 for a country, 10-12 for a city, 15+ for streets.",
+  "tags": ["earthengine", "map"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "Latitude in degrees."
+      },
+      "lon": {
+        "type": "number",
+        "description": "Longitude in degrees."
+      },
+      "zoom": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 24,
+        "description": "Zoom level. Keeps the current zoom when omitted."
+      }
+    },
+    "required": ["lat", "lon"]
+  }
+}

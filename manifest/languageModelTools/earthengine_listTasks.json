@@ -1,0 +1,38 @@
+{
+  "name": "earthengine_listTasks",
+  "toolReferenceName": "earthengineListTasks",
+  "displayName": "List Earth Engine Tasks",
+  "icon": "$(checklist)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "List export/import tasks with state, runtime and EECU cost.",
+  "modelDescription": "Lists recent Earth Engine export and import (ingest) tasks of the current project, newest first, or details a single task when 'name' is given. For each task returns: name (full operation name, needed for cancelling), description, kind, state (PENDING, RUNNING, CANCELLING, SUCCEEDED, FAILED, CANCELLED), progress, create/start/end times, elapsed (human-readable runtime), runSeconds (exact seconds running, or ran), queuedSeconds (seconds waited before starting), eecuSeconds and eecuHours (batch EECU consumed: the compute cost, billed per EECU-hour; it may be absent or partial while a task is still running), priority, attempt, destinationUris and error message. Only the 100 most recent operations are scanned.",
+  "tags": ["earthengine", "tasks"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Full operation name, e.g. 'projects/my-project/operations/ABC123', to get a single task."
+      },
+      "type": {
+        "type": "string",
+        "enum": ["export", "import", "all"],
+        "description": "Task category. Defaults to all."
+      },
+      "states": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": ["PENDING", "RUNNING", "CANCELLING", "SUCCEEDED", "FAILED", "CANCELLED"]
+        },
+        "description": "Only return tasks in these states."
+      },
+      "limit": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum number of tasks returned. Defaults to 20."
+      }
+    }
+  }
+}

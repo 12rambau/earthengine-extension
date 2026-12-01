@@ -1,0 +1,20 @@
+{
+  "name": "earthengine_deleteAsset",
+  "toolReferenceName": "earthengineDeleteAsset",
+  "displayName": "Delete Earth Engine Asset",
+  "icon": "$(trash)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Delete an Earth Engine asset (asks for confirmation).",
+  "modelDescription": "Deletes an asset of the user's Earth Engine project. Folders and image collections are deleted recursively with all their content. Irreversible: the user is asked to confirm. Paths relative to the current project ('my_folder/my_image') are expanded to 'projects/<project>/assets/...'; full 'projects/.../assets/...' paths are used as is.",
+  "tags": ["earthengine", "assets"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "assetPath": {
+        "type": "string",
+        "description": "Asset to delete, e.g. 'my_folder/my_image' or 'projects/my-project/assets/my_folder/my_image'."
+      }
+    },
+    "required": ["assetPath"]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "earthengine_copyAsset",
+  "toolReferenceName": "earthengineCopyAsset",
+  "displayName": "Copy Earth Engine Asset",
+  "icon": "$(copy)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Copy an Earth Engine asset (asks for confirmation).",
+  "modelDescription": "Copies an asset into the user's Earth Engine project. Folders and image collections are copied recursively. The destination is the full new asset path (not the parent folder) and must not already exist nor be inside the source. Paths relative to the current project are expanded to 'projects/<project>/assets/...'.",
+  "tags": ["earthengine", "assets"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "sourcePath": {
+        "type": "string",
+        "description": "Asset to copy, e.g. 'my_folder/my_image' or 'projects/other-project/assets/shared_image'."
+      },
+      "destinationPath": {
+        "type": "string",
+        "description": "New full asset path, e.g. 'backup/my_image'."
+      }
+    },
+    "required": ["sourcePath", "destinationPath"]
+  }
+}

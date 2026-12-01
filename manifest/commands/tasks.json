@@ -1,0 +1,47 @@
+[
+  {
+    "command": "earthengine.refreshTasks",
+    "title": "Earth Engine: Refresh Tasks",
+    "icon": "$(refresh)"
+  },
+  {
+    "command": "earthengine.filterTasksByStatus",
+    "title": "Filter by Status",
+    "icon": "$(filter)"
+  },
+  {
+    "command": "earthengine.cancelTask",
+    "title": "Cancel Task",
+    "icon": "$(close)"
+  },
+  {
+    "command": "earthengine.openExportTasksPanel",
+    "title": "Earth Engine: Open Export Tasks",
+    "icon": "$(open-preview)"
+  },
+  {
+    "command": "earthengine.openImportTasksPanel",
+    "title": "Earth Engine: Open Import Tasks",
+    "icon": "$(open-preview)"
+  },
+  {
+    "command": "earthengine.panelTasksRefresh",
+    "title": "Refresh Tasks",
+    "icon": "$(refresh)"
+  },
+  {
+    "command": "earthengine.panelTasksOpenExportEditor",
+    "title": "Open in Editor",
+    "icon": "$(open-preview)"
+  },
+  {
+    "command": "earthengine.panelTasksOpenImportEditor",
+    "title": "Open in Editor",
+    "icon": "$(open-preview)"
+  },
+  {
+    "command": "earthengine.panelFilterTasksByStatus",
+    "title": "Filter by Status",
+    "icon": "$(filter)"
+  }
+]

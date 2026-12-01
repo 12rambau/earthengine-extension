@@ -1,0 +1,35 @@
+[
+  {
+    "command": "earthengine.showAuthStatus",
+    "title": "Earth Engine: Show Authentication Status"
+  },
+  {
+    "command": "earthengine.signIn",
+    "title": "Add Profile",
+    "icon": "$(person-add)"
+  },
+  {
+    "command": "earthengine.addServiceAccount",
+    "title": "Add Service Account",
+    "icon": "$(file-add)"
+  },
+  {
+    "command": "earthengine.signOut",
+    "title": "Sign Out",
+    "icon": "$(sign-out)"
+  },
+  {
+    "command": "earthengine.activateProfile",
+    "title": "Earth Engine: Activate Profile"
+  },
+  {
+    "command": "earthengine.removeProfile",
+    "title": "Remove Profile",
+    "icon": "$(trash)"
+  },
+  {
+    "command": "earthengine.newScript",
+    "title": "New Python Script",
+    "icon": "$(file-code)"
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "command": "earthengine.refreshAssets",
+    "title": "Refresh Assets",
+    "icon": "$(refresh)"
+  },
+  {
+    "command": "earthengine.searchAssets",
+    "title": "Earth Engine: Search Assets",
+    "icon": "$(search)"
+  },
+  {
+    "command": "earthengine.openAssetsPanel",
+    "title": "Open Asset Manager",
+    "icon": "$(open-preview)"
+  },
+  {
+    "command": "earthengine.createFolder",
+    "title": "New Folder",
+    "icon": "$(new-folder)"
+  },
+  {
+    "command": "earthengine.cleanStagingArea",
+    "title": "Clean Upload Staging Area",
+    "category": "Earth Engine",
+    "icon": "$(clear-all)"
+  },
+  {
+    "command": "earthengine.refreshAssetFolder",
+    "title": "Refresh Folder",
+    "icon": "$(refresh)"
+  },
+  {
+    "command": "earthengine.openAssetPreview",
+    "title": "Open Preview",
+    "icon": "$(open-preview)"
+  },
+  {
+    "command": "earthengine.viewAssetOnMap",
+    "title": "View on Map",
+    "icon": "$(map)"
+  },
+  {
+    "command": "earthengine.copyAssetId",
+    "title": "Copy Asset ID",
+    "icon": "$(copy)"
+  },
+  {
+    "command": "earthengine.deleteAsset",
+    "title": "Earth Engine: Delete Asset",
+    "icon": "$(trash)"
+  },
+  {
+    "command": "earthengine.moveAsset",
+    "title": "Earth Engine: Move Asset",
+    "icon": "$(move)"
+  },
+  {
+    "command": "earthengine.copyAsset",
+    "title": "Earth Engine: Copy Asset",
+    "icon": "$(files)"
+  }
+]

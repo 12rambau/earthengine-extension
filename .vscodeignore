@@ -9,6 +9,8 @@ run/**
 out/**
 node_modules/**
 src/**
+manifest/**
+scripts/generateManifest.js
 temp/**
 website/**
 test.py

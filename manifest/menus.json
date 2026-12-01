@@ -1,0 +1,186 @@
+{
+  "view/title": [
+    {
+      "command": "earthengine.signIn",
+      "when": "view == earthengine.profiles",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.addServiceAccount",
+      "when": "view == earthengine.profiles",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.openMap",
+      "when": "view == earthengine.profiles",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.searchAssets",
+      "when": "view == earthengine.assets",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.refreshAssets",
+      "when": "view == earthengine.assets",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.openAssetsPanel",
+      "when": "view == earthengine.assets",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.createFolder",
+      "when": "view == earthengine.assets",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.searchDocs",
+      "when": "view == earthengine.docs",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.refreshDocs",
+      "when": "view == earthengine.docs",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.filterTasksByStatus",
+      "when": "view == earthengine.tasks.export || view == earthengine.tasks.import",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.refreshTasks",
+      "when": "view == earthengine.tasks.export || view == earthengine.tasks.import",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.openExportTasksPanel",
+      "when": "view == earthengine.tasks.export",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.openImportTasksPanel",
+      "when": "view == earthengine.tasks.import",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.panelFilterTasksByStatus",
+      "when": "view == earthengine.panelTasks.export || view == earthengine.panelTasks.import",
+      "group": "navigation@0"
+    },
+    {
+      "command": "earthengine.panelTasksRefresh",
+      "when": "view == earthengine.panelTasks.export || view == earthengine.panelTasks.import",
+      "group": "navigation@1"
+    },
+    {
+      "command": "earthengine.panelTasksOpenExportEditor",
+      "when": "view == earthengine.panelTasks.export",
+      "group": "navigation@1"
+    },
+    {
+      "command": "earthengine.panelTasksOpenImportEditor",
+      "when": "view == earthengine.panelTasks.import",
+      "group": "navigation@1"
+    },
+    {
+      "command": "earthengine.searchDatasets",
+      "when": "view == earthengine.dataset",
+      "group": "navigation"
+    },
+    {
+      "command": "earthengine.refreshDatasets",
+      "when": "view == earthengine.dataset",
+      "group": "navigation"
+    }
+  ],
+  "view/item/context": [
+    {
+      "command": "earthengine.signOut",
+      "when": "viewItem == profile-active",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.removeProfile",
+      "when": "viewItem == profile-active || viewItem == profile-inactive",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.newScript",
+      "when": "viewItem == profile-active || viewItem == profile-inactive",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.refreshAssetFolder",
+      "when": "viewItem =~ /^asset-container-/",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.createFolder",
+      "when": "viewItem == asset-container-folder",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.openAssetPreview",
+      "when": "viewItem =~ /^asset-(leaf|container)-(image|image_collection|table|feature_view|classifier)$/",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.viewAssetOnMap",
+      "when": "viewItem =~ /^asset-(leaf|container)-(image|image_collection|table)$/",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.copyAssetId",
+      "when": "viewItem =~ /^asset-/",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.copyAsset",
+      "when": "viewItem =~ /^asset-/",
+      "group": "1_modification@1"
+    },
+    {
+      "command": "earthengine.moveAsset",
+      "when": "viewItem =~ /^asset-/",
+      "group": "1_modification@2"
+    },
+    {
+      "command": "earthengine.deleteAsset",
+      "when": "viewItem =~ /^asset-/",
+      "group": "1_modification@3"
+    },
+    {
+      "command": "earthengine.cancelTask",
+      "when": "viewItem == task-running",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.openDatasetPanel",
+      "when": "viewItem == dataset-item",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.viewDatasetOnMap",
+      "when": "viewItem == dataset-item",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.copyDatasetId",
+      "when": "viewItem == dataset-item",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.openCommunityDatasetPanel",
+      "when": "viewItem == dataset-community-item",
+      "group": "inline"
+    },
+    {
+      "command": "earthengine.copyDatasetId",
+      "when": "viewItem == dataset-community-item",
+      "group": "inline"
+    }
+  ]
+}

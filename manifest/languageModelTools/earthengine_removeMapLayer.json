@@ -1,0 +1,23 @@
+{
+  "name": "earthengine_removeMapLayer",
+  "toolReferenceName": "earthengineRemoveMapLayer",
+  "displayName": "Remove Earth Engine Map Layer",
+  "icon": "$(trash)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Remove a layer from the Earth Engine map.",
+  "modelDescription": "Removes one layer from the Earth Engine map, identified by its index (preferred, from earthengine_listMapLayers) or its exact name.",
+  "tags": ["earthengine", "map"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "number",
+        "description": "Layer index as reported by earthengine_listMapLayers."
+      },
+      "name": {
+        "type": "string",
+        "description": "Exact layer name, used when index is not given."
+      }
+    }
+  }
+}

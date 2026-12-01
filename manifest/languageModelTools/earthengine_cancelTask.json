@@ -1,0 +1,20 @@
+{
+  "name": "earthengine_cancelTask",
+  "toolReferenceName": "earthengineCancelTask",
+  "displayName": "Cancel Earth Engine Task",
+  "icon": "$(stop-circle)",
+  "canBeReferencedInPrompt": true,
+  "userDescription": "Cancel a pending or running export/import task (asks for confirmation).",
+  "modelDescription": "Cancels a PENDING or RUNNING Earth Engine export or import task, identified by its full operation name (get it from earthengine_listTasks). Fails if the task already finished.",
+  "tags": ["earthengine", "tasks"],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Full operation name, e.g. 'projects/my-project/operations/ABC123'."
+      }
+    },
+    "required": ["name"]
+  }
+}

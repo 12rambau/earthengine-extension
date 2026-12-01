@@ -1,0 +1,32 @@
+[
+  {
+    "command": "earthengine.openMap",
+    "title": "Open Map View",
+    "icon": "$(map)"
+  },
+  {
+    "command": "earthengine.map.setGoogleMapsApiKey",
+    "title": "Earth Engine: Set Google Maps API Key",
+    "icon": "$(key)"
+  },
+  {
+    "command": "earthengine.map.clearGoogleMapsApiKey",
+    "title": "Earth Engine: Clear Google Maps API Key",
+    "icon": "$(trash)"
+  },
+  {
+    "command": "earthengine.map.demo",
+    "title": "Earth Engine: Demo",
+    "icon": "$(beaker)"
+  },
+  {
+    "command": "earthengine.map.demoImage",
+    "title": "Earth Engine: Demo Image",
+    "icon": "$(beaker)"
+  },
+  {
+    "command": "earthengine.map.demoFeatureCollection",
+    "title": "Earth Engine: Demo FeatureCollection",
+    "icon": "$(beaker)"
+  }
+]
