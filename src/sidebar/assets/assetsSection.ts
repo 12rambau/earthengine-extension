@@ -472,12 +472,12 @@ export class AssetsSection extends SidebarSection {
           const verb = action === 'move' ? 'Move' : 'Copy';
           const defaultFolder = names[0].slice(0, names[0].lastIndexOf('/'));
           const folder = await vscode.window.showInputBox({
-            prompt: `${verb} ${names.length} assets into folder (created if it does not exist)`,
+            prompt: `${verb} ${names.length} assets into a folder or image collection (missing destination created as a folder)`,
             value: defaultFolder,
             validateInput: (value) =>
               /^projects\/[^/]+\/assets(?:\/.+)?$/.test(value.trim().replace(/\/+$/, ''))
                 ? null
-                : 'Enter a full Earth Engine destination folder path',
+                : 'Enter a full Earth Engine destination folder or image collection path',
           });
           if (folder === undefined) {
             return false;
@@ -488,9 +488,9 @@ export class AssetsSection extends SidebarSection {
             await vscode.window.withProgress(
               {
                 location: vscode.ProgressLocation.Notification,
-                title: 'Preparing destination folder…',
+                title: 'Preparing destination…',
               },
-              () => ensureFolder(destinationFolder, accessToken),
+              () => ensureFolder(destinationFolder, accessToken, true),
             );
           } catch (err) {
             vscode.window.showErrorMessage((err as Error).message);
