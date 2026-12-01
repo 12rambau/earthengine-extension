@@ -502,53 +502,43 @@ export class AssetsSection extends SidebarSection {
         let attempted = 0;
         let cancelled = false;
         const failures: string[] = [];
-        if (action === 'delete') {
-          await vscode.window.withProgress(
-            {
-              location: vscode.ProgressLocation.Notification,
-              title: `Deleting ${names.length} assets`,
-              cancellable: true,
-            },
-            async (progress, cancellationToken) => {
-              for (const name of names) {
-                if (cancellationToken.isCancellationRequested) {
-                  cancelled = true;
-                  break;
-                }
-                progress.report({ message: `Deleting ${name}` });
-                try {
-                  const normalizedName = this.normalizeAssetPath(name);
-                  await deleteAsset(normalizedName, accessToken, (assetName) =>
-                    progress.report({ message: assetName }),
-                  );
-                  completed++;
-                } catch (err) {
-                  failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
-                }
-                attempted++;
-                progress.report({
-                  message: `Processed ${attempted}/${names.length} assets`,
-                  increment: 100 / names.length,
-                });
+        const operation = action === 'copy' ? 'Copying' : action === 'move' ? 'Moving' : 'Deleting';
+        await vscode.window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: `${operation} ${names.length} assets`,
+            cancellable: true,
+          },
+          async (progress, cancellationToken) => {
+            for (const [index, name] of names.entries()) {
+              if (cancellationToken.isCancellationRequested) {
+                cancelled = true;
+                break;
               }
-            },
-          );
-          this.provider.refresh();
-        } else {
-          for (const [index, name] of names.entries()) {
-            try {
-              if (action === 'move') {
-                await this.moveAssetTo(name, targets[index].destination);
-              } else {
-                await this.copyAssetTo(name, targets[index].destination);
+              progress.report({ message: `${operation} ${name}` });
+              try {
+                const normalizedName = this.normalizeAssetPath(name);
+                const report = (assetName: string) => progress.report({ message: assetName });
+                if (action === 'delete') {
+                  await deleteAsset(normalizedName, accessToken, report);
+                } else {
+                  const destination = this.normalizeAssetPath(targets[index].destination);
+                  const transfer = action === 'move' ? moveAsset : copyAsset;
+                  await transfer(normalizedName, destination, accessToken, report);
+                }
+                completed++;
+              } catch (err) {
+                failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
               }
-              completed++;
-            } catch (err) {
-              failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+              attempted++;
+              progress.report({
+                message: `Processed ${attempted}/${names.length} assets`,
+                increment: 100 / names.length,
+              });
             }
-          }
-          attempted = names.length;
-        }
+          },
+        );
+        this.provider.refresh();
         if (failures.length) {
           const summary = failures.slice(0, 3).join('; ');
           vscode.window.showWarningMessage(
@@ -556,7 +546,7 @@ export class AssetsSection extends SidebarSection {
           );
         } else if (cancelled) {
           vscode.window.showInformationMessage(
-            `Stopped after deleting ${completed} of ${names.length} assets. ${names.length - attempted} not processed.`,
+            `Stopped after ${operation.toLowerCase()} ${completed} of ${names.length} assets. ${names.length - attempted} not processed.`,
           );
         } else {
           vscode.window.showInformationMessage(
